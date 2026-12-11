@@ -1,119 +1,179 @@
 
-"use strict";
+(() => {
+  "use strict";
 
-const CACHE_NAME = "zeydal-ai-personal-offline-v1";
+  // ------------------------------------------
+  // ZEYDAL AI OTURUM YÖNETİMİ
+  // ------------------------------------------
 
-const APP_FILES = [
-  "./",
-  "./index.html",
-  "./zeydal-ai.html",
-  "./style.css",
-  "./auth.js",
-  "./session.js",
-  "./voice.js",
-  "./offline.js",
-  "./manifest.json"
-];
+  const SESSION_KEY = "zeydal_ai_session";
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
-  );
-});
+  // Eski sessionStorage oturumunu yeni sisteme taşı
+  try {
+    const oldToken = sessionStorage.getItem(SESSION_KEY);
+    const newToken = localStorage.getItem(SESSION_KEY);
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys =>
-        Promise.all(
-          keys
-            .filter(key =>
-              key.startsWith("zeydal-ai-personal-offline-") &&
-              key !== CACHE_NAME
-            )
-            .map(key => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
-
-  if (
-    request.method !== "GET" ||
-    url.origin !== self.location.origin
-  ) {
-    return;
+    if (!newToken && oldToken) {
+      localStorage.setItem(SESSION_KEY, oldToken);
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch (error) {
+    console.error("ZEYDAL AI: Oturum depolama hatası.", error);
   }
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
+  // ------------------------------------------
+  // ARAYÜZ ALANLARI
+  // ------------------------------------------
 
-            caches.open(CACHE_NAME)
-              .then(cache =>
-                cache.put("./index.html", copy)
-              );
-          }
+  function getAuthPanel() {
+    return document.querySelector(
+      "#authPanel, #auth-panel, #loginPanel, #login-panel"
+    );
+  }
 
-          return response;
-        })
-        .catch(async () => {
-          return (
-            await caches.match(request) ||
-            await caches.match("./index.html") ||
-            new Response(
-              "ZEYDAL AI Personal çevrimdışı.",
-              {
-                status: 503,
-                headers: {
-                  "Content-Type": "text/plain; charset=utf-8"
-                }
-              }
-            )
-          );
-        })
+  function getAppPanel() {
+    return document.querySelector(
+      "#appPanel, #app-panel, #chatPanel, #chat-panel, #mainApp"
+    );
+  }
+
+  // ------------------------------------------
+  // GİRİŞ EKRANINI GÖSTER
+  // ------------------------------------------
+
+  function showLogin() {
+    const authPanel = getAuthPanel();
+    const appPanel = getAppPanel();
+
+    if (authPanel) {
+      authPanel.style.display = "block";
+    }
+
+    if (appPanel) {
+      appPanel.style.display = "none";
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("zeydal:session-closed")
+    );
+  }
+
+  // ------------------------------------------
+  // ANA UYGULAMAYI GÖSTER
+  // ------------------------------------------
+
+  function showApp() {
+    const authPanel = getAuthPanel();
+    const appPanel = getAppPanel();
+
+    if (authPanel) {
+      authPanel.style.display = "none";
+    }
+
+    if (appPanel) {
+      appPanel.style.display = "block";
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("zeydal:session-ready")
+    );
+  }
+
+  // ------------------------------------------
+  // OTURUMU KONTROL ET
+  // ------------------------------------------
+
+  async function checkUserSession() {
+    const token = localStorage.getItem(SESSION_KEY);
+
+    if (!token) {
+      showLogin();
+      return;
+    }
+
+    if (!window.ZEYDAL_AUTH) {
+      console.error("ZEYDAL AI: auth.js yüklenemedi.");
+      showLogin();
+      return;
+    }
+
+    try {
+      const valid = await window.ZEYDAL_AUTH.checkSession();
+
+      if (valid) {
+        showApp();
+
+        console.log("ZEYDAL AI: Oturum devam ediyor.");
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+        showLogin();
+      }
+
+    } catch (error) {
+      console.error(
+        "ZEYDAL AI: Oturum kontrolü başarısız.",
+        error
+      );
+
+      // Sunucuya ulaşılamıyorsa token'ı hemen silme.
+      // Geçici bağlantı sorununda kullanıcıyı dışarı atma.
+      showApp();
+
+      window.dispatchEvent(
+        new CustomEvent("zeydal:session-unverified")
+      );
+    }
+  }
+
+  // ------------------------------------------
+  // ÇIKIŞ DÜĞMESİ
+  // ------------------------------------------
+
+  document.addEventListener("click", async (event) => {
+    const logoutButton = event.target.closest(
+      "[data-zeydal-logout], #logoutButton, #logout-btn, #logoutBtn"
     );
 
-    return;
-  }
+    if (!logoutButton) return;
 
-  event.respondWith(
-    caches.match(request)
-      .then(cachedResponse => {
-        if (cachedResponse) {
-          return cachedResponse;
-        }
+    event.preventDefault();
 
-        return fetch(request).then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
+    logoutButton.disabled = true;
 
-            caches.open(CACHE_NAME)
-              .then(cache => cache.put(request, copy));
-          }
+    try {
+      await window.ZEYDAL_AUTH.logout();
+      showLogin();
 
-          return response;
-        });
-      })
-      .catch(() =>
-        new Response(
-          "Bu dosya çevrimdışı kullanılamıyor.",
-          {
-            status: 503,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8"
-            }
-          }
-        )
-      )
-  );
-});
+      console.log("ZEYDAL AI: Oturum kapatıldı.");
+
+    } catch (error) {
+      console.error("ZEYDAL AI çıkış hatası:", error);
+
+    } finally {
+      logoutButton.disabled = false;
+    }
+  });
+
+  // ------------------------------------------
+  // GİRİŞ VE KAYIT SONRASI EKRANI GÜNCELLE
+  // ------------------------------------------
+
+  window.addEventListener("zeydal:login-success", () => {
+    showApp();
+  });
+
+  window.addEventListener("zeydal:register-success", () => {
+    showApp();
+  });
+
+  // ------------------------------------------
+  // SAYFA AÇILDIĞINDA OTURUMU KONTROL ET
+  // ------------------------------------------
+
+  document.addEventListener("DOMContentLoaded", () => {
+    checkUserSession();
+  });
+
+  console.log("ZEYDAL AI: Oturum yönetimi hazır.");
+
+})();
