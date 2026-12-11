@@ -1,32 +1,24 @@
 
 "use strict";
 
-// ------------------------------------------
-// ZEYDAL AI API AYARLARI
-// ------------------------------------------
+// ==========================================
+// ZEYDAL AI - AUTH SYSTEM
+// ==========================================
 
 const ZEYDAL_API_URL =
   "https://zeydal-ai-api.zeydal-dev.workers.dev";
 
 const ZEYDAL_SESSION_KEY = "zeydal_ai_session";
 
-// ------------------------------------------
-// OTURUM TOKEN'INI AL
-// ------------------------------------------
-
 function getZeydalToken() {
   return localStorage.getItem(ZEYDAL_SESSION_KEY);
 }
 
-// ------------------------------------------
-// API İSTEKLERİ
-// ------------------------------------------
+// ==========================================
+// API REQUEST
+// ==========================================
 
-async function zeydalRequest(
-  action,
-  data = {},
-  authenticated = false
-) {
+async function zeydalRequest(action, data = {}, authenticated = false) {
   const token = getZeydalToken();
 
   const headers = {
@@ -59,9 +51,9 @@ async function zeydalRequest(
   return result;
 }
 
-// ------------------------------------------
-// YENİ KULLANICI KAYDI
-// ------------------------------------------
+// ==========================================
+// REGISTER
+// ==========================================
 
 async function zeydalRegister(email, password) {
   const result = await zeydalRequest("register", {
@@ -70,18 +62,15 @@ async function zeydalRegister(email, password) {
   });
 
   if (result.token) {
-    localStorage.setItem(
-      ZEYDAL_SESSION_KEY,
-      result.token
-    );
+    localStorage.setItem(ZEYDAL_SESSION_KEY, result.token);
   }
 
   return result;
 }
 
-// ------------------------------------------
-// KULLANICI GİRİŞİ
-// ------------------------------------------
+// ==========================================
+// LOGIN
+// ==========================================
 
 async function zeydalLogin(email, password) {
   const result = await zeydalRequest("login", {
@@ -90,28 +79,20 @@ async function zeydalLogin(email, password) {
   });
 
   if (result.token) {
-    localStorage.setItem(
-      ZEYDAL_SESSION_KEY,
-      result.token
-    );
+    localStorage.setItem(ZEYDAL_SESSION_KEY, result.token);
   }
 
   return result;
 }
 
-// ------------------------------------------
-// OTURUM KONTROLÜ
-// ------------------------------------------
+// ==========================================
+// SESSION CHECK
+// ==========================================
 
 async function zeydalCheckSession() {
-  const token = getZeydalToken();
-
-  if (!token) {
-    return false;
-  }
+  if (!getZeydalToken()) return false;
 
   try {
-    // Sunucuda session doğrulama işlemi
     const result = await zeydalRequest(
       "checkSession",
       {},
@@ -119,20 +100,15 @@ async function zeydalCheckSession() {
     );
 
     return result.success !== false;
-
   } catch (error) {
-    console.warn(
-      "ZEYDAL AI oturum kontrolü:",
-      error.message
-    );
-
+    console.warn("Oturum kontrolü:", error.message);
     return false;
   }
 }
 
-// ------------------------------------------
-// OTURUM KAPATMA
-// ------------------------------------------
+// ==========================================
+// LOGOUT
+// ==========================================
 
 async function zeydalLogout() {
   try {
@@ -144,9 +120,9 @@ async function zeydalLogout() {
   }
 }
 
-// ------------------------------------------
-// GİRİŞ GEREKTİREN API İSTEKLERİ
-// ------------------------------------------
+// ==========================================
+// AUTHENTICATED REQUEST
+// ==========================================
 
 async function zeydalAuthenticatedRequest(action, data = {}) {
   if (!getZeydalToken()) {
@@ -156,18 +132,47 @@ async function zeydalAuthenticatedRequest(action, data = {}) {
   return await zeydalRequest(action, data, true);
 }
 
-// ------------------------------------------
-// DİĞER DOSYALARDAN ERİŞİM
-// ------------------------------------------
+// ==========================================
+// COMPATIBLE REQUEST
+// ==========================================
+
+async function zeydalUniversalRequest(action, data = {}) {
+  if (action === "check-session" || action === "checkSession") {
+    const valid = await zeydalCheckSession();
+
+    return {
+      success: valid,
+      authenticated: valid
+    };
+  }
+
+  if (action === "login") {
+    return zeydalLogin(data.email, data.password);
+  }
+
+  if (action === "register") {
+    return zeydalRegister(data.email, data.password);
+  }
+
+  if (action === "logout") {
+    await zeydalLogout();
+    return { success: true };
+  }
+
+  return zeydalAuthenticatedRequest(action, data);
+}
+
+// ==========================================
+// GLOBAL API
+// ==========================================
 
 window.ZEYDAL_AUTH = {
   register: zeydalRegister,
   login: zeydalLogin,
   logout: zeydalLogout,
-  request: zeydalAuthenticatedRequest,
+  request: zeydalUniversalRequest,
   checkSession: zeydalCheckSession,
-
   isLoggedIn: () => Boolean(getZeydalToken())
 };
 
-console.log("ZEYDAL AI: Kalıcı oturum sistemi hazır.");
+console.log("ZEYDAL AI: Kimlik doğrulama sistemi hazır.");
