@@ -1650,6 +1650,27 @@ async function init() {
 init();
 
 })();
+  /* AYARLAR PENCERESİ GÜVENLİ AÇMA */
+document.getElementById("settingsButton").onclick = function () {
+    const overlay = document.getElementById("settingsOverlay");
+
+    overlay.style.display = "flex";
+    overlay.classList.add("open");
+};
+
+document.getElementById("closeSettings").onclick = function () {
+    const overlay = document.getElementById("settingsOverlay");
+
+    overlay.classList.remove("open");
+    overlay.style.display = "none";
+};
+
+document.getElementById("settingsOverlay").onclick = function (event) {
+    if (event.target === this) {
+        this.classList.remove("open");
+        this.style.display = "none";
+    }
+};
 </script>
 </body>
 </html>
