@@ -35,4 +35,3 @@ window.addEventListener("offline", () => {
     "ZEYDAL AI Personal: İnternet bağlantısı kesildi."
   );
 });
-
