@@ -70,8 +70,6 @@
 
     voices = synth.getVoices() || [];
 
-    // If a previously selected voice is no longer available,
-    // retain the gender preference and choose a matching voice later.
     if (
       selectedVoiceURI &&
       !voices.some(voice => voice.voiceURI === selectedVoiceURI)
@@ -137,9 +135,6 @@
       voice => inferGender(voice) === selectedGender
     );
 
-    // Gender is not exposed consistently by browser APIs.
-    // Use a matching known name when possible; otherwise use the
-    // first Turkish voice and report the actual selected voice.
     return matchingGender ||
       turkishVoices.find(voice => voice.default) ||
       turkishVoices[0] ||
@@ -199,7 +194,6 @@
 
     currentUtterance = utterance;
 
-    // Calling speak from a user gesture is most reliable on mobile.
     synth.speak(utterance);
 
     return {
@@ -291,6 +285,7 @@
     }
 
     const turkish = voices.filter(isTurkishVoice);
+
     return turkish.find(
       voice => inferGender(voice) === selectedGender
     ) || turkish.find(voice => voice.default) || turkish[0] || null;
