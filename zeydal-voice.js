@@ -1,3 +1,4 @@
+
 /* =========================================================
    ZEYDAL AI - Turkish Text-to-Speech module
    File: zeydal-voice.js
