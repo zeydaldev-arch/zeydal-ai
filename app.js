@@ -228,4 +228,3 @@
 
   console.log(`${SYSTEM_NAME} app.js hazır.`);
 })();
-
