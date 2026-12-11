@@ -3,802 +3,1040 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07111f">
-<title>ZEYDAL AI | ZEYDRION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZEYDAL AI</title>
+<meta name="theme-color" content="#101827">
 
 <style>
-:root{
---bg:#07111f;--panel:#0c1b2d;--panel2:#10243a;
---text:#eaf4ff;--muted:#8da5bd;--blue:#36a9ff;
---border:rgba(90,170,230,.19);--danger:#ff626f;
+:root {
+  --bg:#101827;
+  --sidebar:#0b1220;
+  --panel:#172235;
+  --panel2:#1c2a40;
+  --blue:#3987ff;
+  --blue2:#2467d8;
+  --text:#edf3ff;
+  --muted:#94a3b8;
+  --border:rgba(255,255,255,.09);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  overflow:hidden;
+}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
-.hidden{display:none!important}
-#authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle,#12304c,#07111f 70%)}
-.auth-card{width:100%;max-width:410px;background:var(--panel);padding:30px;border:1px solid var(--border);border-radius:20px;box-shadow:0 20px 70px #0008}
-.logo{text-align:center;color:var(--blue);font-size:30px;font-weight:bold;letter-spacing:4px}
-.subtitle{text-align:center;color:var(--muted);margin:10px 0 25px}
-.field{margin:15px 0}
-.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
-.field input,.setting-control{width:100%;padding:13px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;outline:none}
-.primary{width:100%;padding:13px;border:0;border-radius:9px;background:var(--blue);color:#04111f;font-weight:bold}
-.auth-switch{text-align:center;color:var(--muted);margin-top:18px;font-size:14px}
-.auth-switch button{background:none;border:0;color:var(--blue)}
-#errorMessage{color:var(--danger);font-size:13px;margin-top:12px}
+.app{display:flex;height:100vh;width:100%}
 
-/* ANA UYGULAMA */
-#app{min-height:100vh;display:flex}
+/* SIDEBAR */
 .sidebar{
-width:255px;flex-shrink:0;background:#091727;
-border-right:1px solid var(--border);padding:18px 13px;
-display:flex;flex-direction:column;height:100vh;
-position:sticky;top:0;
+  width:265px;
+  min-width:265px;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:17px 13px;
+  transition:.25s;
+  z-index:5;
 }
-.brand{display:flex;align-items:center;gap:10px;padding:10px 9px 25px}
-.brand-icon{width:37px;height:37px;border:1px solid var(--blue);border-radius:50%;display:grid;place-items:center;color:var(--blue);font-weight:bold;box-shadow:0 0 18px #168bff55}
-.brand-name{font-size:18px;font-weight:bold;letter-spacing:2px;color:var(--blue)}
-.brand-sub{font-size:9px;color:var(--muted);margin-top:4px;letter-spacing:1px}
-.menu-label{font-size:10px;color:#66839d;letter-spacing:2px;padding:12px 10px 7px}
-.nav-button{
-width:100%;padding:12px 13px;margin:3px 0;text-align:left;
-color:var(--muted);background:transparent;border:1px solid transparent;
-border-radius:9px;display:flex;align-items:center;gap:12px;font-size:13px;
+.sidebar.collapsed{width:75px;min-width:75px}
+.brand{
+  display:flex;align-items:center;gap:12px;
+  padding:8px 9px 23px;
 }
-.nav-button:hover,.nav-button.active{background:var(--panel2);color:var(--text);border-color:var(--border)}
-.nav-icon{width:19px;text-align:center;color:var(--blue);font-size:16px}
+.logo{
+  width:39px;height:39px;border-radius:13px;
+  background:linear-gradient(145deg,#4c9aff,#174caa);
+  display:grid;place-items:center;
+  font-size:23px;font-weight:900;
+  box-shadow:0 5px 22px #2467d855;
+}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:1px}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.sidebar.collapsed .brand-name,
+.sidebar.collapsed .brand-sub,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-text,
+.sidebar.collapsed .user-info{display:none}
+.nav{display:flex;flex-direction:column;gap:7px}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:12px;
+  color:#cbd5e1;background:transparent;border:0;
+  padding:12px;border-radius:10px;text-align:left;
+  transition:.2s;font-size:14px;
+}
+.nav-btn:hover,.nav-btn.active{
+  background:var(--panel2);color:white;
+}
+.nav-btn.active{box-shadow:inset 3px 0 var(--blue)}
+.nav-icon{width:21px;text-align:center;font-size:18px}
+.nav-label{
+  color:#64748b;font-size:10px;font-weight:700;
+  letter-spacing:1.4px;padding:20px 10px 7px;
+}
+.submenu{display:none;padding-left:12px}
+.submenu.open{display:block}
+.submenu .nav-btn{font-size:13px;padding:10px}
+.sidebar.collapsed .submenu{display:none}
 .sidebar-bottom{margin-top:auto}
-.user-info{display:flex;gap:10px;align-items:center;padding:14px 8px;border-top:1px solid var(--border);margin-top:12px;overflow:hidden}
-.avatar{width:34px;height:34px;border-radius:50%;background:#153b5c;display:grid;place-items:center;color:var(--blue);flex-shrink:0}
-.user-email{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
-.user-caption{font-size:10px;color:#5edda6;margin-top:4px}
+.user-card{
+  border-top:1px solid var(--border);
+  padding:15px 7px 3px;display:flex;align-items:center;gap:10px;
+}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:#203c65;display:grid;place-items:center;
+  color:#8bbaff;font-weight:800;
+}
+.user-name{font-size:13px;font-weight:600}
+.user-status{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* MAIN */
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{height:65px;flex-shrink:0;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#091727}
-.status{font-size:12px;color:#5edda6}
-.content{width:100%;max-width:1100px;margin:auto;padding:25px;flex:1;display:flex;flex-direction:column;min-height:0}
-.page-title{font-size:23px;margin:0 0 8px}
-.page-description{color:var(--muted);font-size:13px;margin-bottom:25px}
-.chat-area{flex:1;overflow-y:auto;min-height:250px;padding:10px 0}
-.welcome{text-align:center;margin:45px auto;color:var(--muted)}
-.core{width:125px;height:125px;border-radius:50%;margin:0 auto 25px;border:2px solid var(--blue);box-shadow:0 0 35px #168bff55;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:35px;animation:pulse 3s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 15px #168bff33}50%{box-shadow:0 0 45px #168bff88}}
-.message{max-width:82%;padding:14px 17px;margin:12px 0;border:1px solid var(--border);border-radius:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.message.user{margin-left:auto;background:#123253}
-.message.ai{background:var(--panel)}
-.message small{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
-.composer{display:flex;gap:9px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
-.composer input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--text);padding:8px}
-.action-button{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:9px}
-.send-button{background:var(--blue);color:#04111f;border:0;padding:10px 18px;border-radius:9px;font-weight:bold}
-.settings-section{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:20px;margin:15px 0}
-.settings-section h3{margin:0 0 17px;font-size:16px}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid var(--border)}
-.setting-row:last-child{border-bottom:0}
-.setting-info strong{display:block;font-size:14px}
-.setting-info small{display:block;color:var(--muted);margin-top:5px;font-size:12px}
-.setting-control{max-width:230px}
-.toggle{width:43px;height:24px;appearance:none;background:#34485d;border-radius:20px;position:relative;cursor:pointer;flex-shrink:0}
-.toggle:checked{background:var(--blue)}
-.toggle:before{content:"";position:absolute;width:18px;height:18px;background:white;border-radius:50%;left:3px;top:3px;transition:.2s}
-.toggle:checked:before{left:22px}
-.danger-button{background:#3a1720;color:#ff9ca5;border:1px solid #74313c;border-radius:8px;padding:10px 14px}
-.info-card{background:var(--panel2);padding:14px;border-radius:9px;color:var(--muted);font-size:13px;line-height:1.9}
-.list-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:15px;margin:10px 0}
-.conversation-item{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.conversation-open{flex:1;text-align:left;background:none;border:0;color:var(--text);padding:5px}
-.conversation-open small{display:block;color:var(--muted);margin-top:5px}
-.empty-state{text-align:center;color:var(--muted);padding:45px 15px}
-.danger-text{color:var(--danger)}
-#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--border);padding:12px 18px;border-radius:10px;display:none;z-index:10}
-body.light{--bg:#edf4fa;--panel:#fff;--panel2:#e0edf8;--text:#13283d;--muted:#62798d;--border:rgba(40,100,150,.2)}
-body.light .sidebar,body.light .topbar{background:#e5eff8}
-body.light .composer input{color:var(--text)}
-@media(max-width:750px){
-#app{flex-direction:column}
-.sidebar{width:100%;height:auto;position:relative;padding:8px;display:block;border-right:0;border-bottom:1px solid var(--border)}
-.brand{padding:5px 8px 10px}
-.brand-icon{width:30px;height:30px}
-.brand-name{font-size:15px}
-.menu-label{display:none}
-.sidebar nav{display:flex;overflow-x:auto;gap:4px}
-.nav-button{width:auto;white-space:nowrap;padding:10px;font-size:12px}
-.nav-icon{width:auto}
-.sidebar-bottom{display:none}
-.topbar{height:53px;padding:0 15px}
-.content{padding:15px}
-.message{max-width:95%}
-.setting-row{gap:10px}
-.setting-control{max-width:145px}
+.topbar{
+  height:65px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;
+}
+.top-left,.top-right{display:flex;align-items:center;gap:12px}
+.icon-btn{
+  background:transparent;border:0;color:var(--text);
+  font-size:20px;padding:8px;border-radius:9px;
+}
+.icon-btn:hover{background:var(--panel2)}
+.top-title{font-weight:650;font-size:15px}
+.status{font-size:11px;color:#65d6a0}
+.content{
+  flex:1;min-height:0;overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.page{display:none;min-height:100%;padding:25px}
+.page.active{display:flex;flex-direction:column}
+
+/* CHAT */
+.chat-page{max-width:900px;width:100%;margin:0 auto}
+.welcome{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:35px 15px;
+}
+.welcome-logo{
+  width:65px;height:65px;border-radius:21px;
+  display:grid;place-items:center;font-size:32px;
+  background:linear-gradient(145deg,#3987ff,#174caa);
+  margin-bottom:22px;
+  box-shadow:0 8px 35px #2467d844;
+}
+.welcome h1{font-size:30px;margin:0 0 12px}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.7}
+.suggestions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;width:min(620px,100%);margin-top:24px;
+}
+.suggestion{
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--text);padding:15px;border-radius:13px;
+  text-align:left;font-size:13px;line-height:1.5;
+}
+.suggestion:hover{border-color:var(--blue)}
+.messages{
+  display:flex;flex-direction:column;gap:23px;
+  padding:20px 0 30px;
+}
+.message{display:flex;gap:12px;align-items:flex-start}
+.message.user{flex-direction:row-reverse}
+.msg-avatar{
+  width:32px;height:32px;min-width:32px;
+  border-radius:11px;background:#203c65;
+  display:grid;place-items:center;font-size:14px;
+}
+.message.assistant .msg-avatar{
+  background:linear-gradient(145deg,#3987ff,#174caa);
+}
+.bubble{
+  max-width:82%;padding:13px 16px;border-radius:15px;
+  background:var(--panel);font-size:14px;line-height:1.75;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.message.user .bubble{background:#214d87}
+.composer-area{
+  width:100%;max-width:900px;margin:0 auto;
+  padding:10px 20px 20px;
+}
+.composer{
+  display:flex;align-items:flex-end;gap:10px;
+  background:var(--panel);border:1px solid #34445c;
+  padding:11px;border-radius:18px;
+  box-shadow:0 10px 35px #0003;
+}
+.composer textarea{
+  flex:1;resize:none;max-height:170px;min-height:28px;
+  background:transparent;border:0;outline:0;color:white;
+  padding:7px;font-size:14px;
+}
+.composer textarea::placeholder{color:#8493a8}
+.send-btn,.mic-btn{
+  width:39px;height:39px;border:0;border-radius:12px;
+  display:grid;place-items:center;font-size:17px;
+}
+.send-btn{background:var(--blue);color:white}
+.send-btn:hover{background:var(--blue2)}
+.mic-btn{background:var(--panel2);color:white}
+.mic-btn.listening{background:#b83248}
+.disclaimer{text-align:center;font-size:10px;color:#64748b;padding-top:10px}
+
+/* OTHER PAGES */
+.panel-wrap{max-width:850px;width:100%;margin:0 auto}
+.panel-wrap h2{font-size:23px;margin:10px 0}
+.panel-description{font-size:13px;color:var(--muted);margin-bottom:23px}
+.setting-card{
+  background:var(--panel);border:1px solid var(--border);
+  padding:18px;border-radius:14px;margin-bottom:13px;
+}
+.setting-card h3{font-size:15px;margin:0 0 8px}
+.setting-card p{font-size:12px;color:var(--muted);line-height:1.6}
+.setting-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;padding:12px 0;border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.setting-row:last-child{border:0}
+select,.field{
+  background:#0e1929;color:white;border:1px solid #34445c;
+  border-radius:8px;padding:9px;max-width:200px;
+}
+.primary-btn{
+  border:0;background:var(--blue);color:white;
+  padding:10px 16px;border-radius:9px;font-size:13px;
+}
+.danger-btn{
+  border:1px solid #a43c4b;color:#ff9aa8;
+  background:transparent;padding:9px 13px;border-radius:9px;
+}
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;background:var(--panel);padding:14px;
+  border:1px solid var(--border);border-radius:11px;margin-bottom:9px;
+}
+.history-title{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.small-btn{background:transparent;border:0;color:var(--muted);padding:6px}
+.auth-overlay{
+  position:fixed;inset:0;background:#070d18;
+  z-index:20;display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.auth-box{
+  width:100%;max-width:390px;background:var(--panel);
+  padding:28px;border:1px solid var(--border);border-radius:18px;
+}
+.auth-box h2{text-align:center;margin:0 0 8px}
+.auth-box p{text-align:center;color:var(--muted);font-size:12px}
+.auth-box input{
+  width:100%;padding:13px;margin-top:12px;
+  background:#0e1929;border:1px solid #34445c;
+  color:white;border-radius:9px;outline:none;
+}
+.auth-box button{width:100%;margin-top:15px}
+.auth-switch{text-align:center;margin-top:15px;color:#7eb2ff;cursor:pointer;font-size:12px}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+  background:#263951;color:white;padding:11px 17px;
+  border-radius:10px;font-size:12px;display:none;z-index:30;
+}
+.mobile-overlay{display:none}
+
+@media(max-width:700px){
+  .sidebar{
+    position:fixed;left:-280px;top:0;bottom:0;
+    width:265px;min-width:265px;
+  }
+  .sidebar.mobile-open{left:0}
+  .mobile-overlay.show{
+    display:block;position:fixed;inset:0;
+    background:#0009;z-index:4;
+  }
+  .topbar{padding:0 12px}
+  .page{padding:16px}
+  .welcome h1{font-size:24px}
+  .suggestions{grid-template-columns:1fr}
+  .composer-area{padding:8px 12px 15px}
+  .bubble{max-width:90%}
 }
 </style>
 </head>
 
 <body>
+<div class="app">
 
-<section id="authScreen">
-<div class="auth-card">
-<div class="logo">ZEYDAL AI</div>
-<div class="subtitle">ZEYDRION Akıllı Asistan Sistemi</div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">Z</div>
+    <div class="brand-text">
+      <div class="brand-name">ZEYDAL AI</div>
+      <div class="brand-sub">INTELLIGENCE SYSTEM</div>
+    </div>
+  </div>
 
-<div id="loginForm">
-<div class="field"><label>E-posta</label><input id="loginEmail" type="email" autocomplete="email" placeholder="E-posta adresiniz"></div>
-<div class="field"><label>Şifre</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Şifreniz"></div>
-<button class="primary" id="loginButton">Giriş Yap</button>
-<div class="auth-switch">Hesabın yok mu? <button id="showRegister">Kayıt Ol</button></div>
-</div>
+  <nav class="nav">
+    <button class="nav-btn" onclick="newChat()">
+      <span class="nav-icon">＋</span><span class="nav-text">Yeni sohbet</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('home')">
+      <span class="nav-icon">⌂</span><span class="nav-text">Ana sayfa</span>
+    </button>
 
-<div id="registerForm" class="hidden">
-<div class="field"><label>E-posta</label><input id="registerEmail" type="email" autocomplete="email" placeholder="E-posta adresiniz"></div>
-<div class="field"><label>Şifre</label><input id="registerPassword" type="password" autocomplete="new-password" placeholder="Şifreniz"></div>
-<button class="primary" id="registerButton">Hesap Oluştur</button>
-<div class="auth-switch">Zaten hesabın var mı? <button id="showLogin">Giriş Yap</button></div>
-</div>
-<div id="errorMessage"></div>
-</div>
-</section>
+    <div class="nav-label">ÇALIŞMA ALANI</div>
+    <button class="nav-btn" onclick="showPage('history')">
+      <span class="nav-icon">▤</span><span class="nav-text">Sohbet geçmişi</span>
+    </button>
 
-<div id="app" class="hidden">
+    <div class="nav-label">KİŞİSELLEŞTİRME</div>
+    <button class="nav-btn" id="settingsToggle" onclick="toggleSettings()">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-text">Ayarlar</span>
+      <span class="nav-text" style="margin-left:auto">⌄</span>
+    </button>
 
-<aside class="sidebar">
-<div class="brand">
-<div class="brand-icon">Z</div>
-<div><div class="brand-name">ZEYDAL AI</div><div class="brand-sub">INTELLIGENCE SYSTEM</div></div>
-</div>
+    <div class="submenu" id="settingsMenu">
+      <button class="nav-btn" onclick="showPage('voice')">◉ <span class="nav-text">Ses ayarları</span></button>
+      <button class="nav-btn" onclick="showPage('assistant')">🎙 <span class="nav-text">Sesli asistan</span></button>
+      <button class="nav-btn" onclick="showPage('appearance')">◐ <span class="nav-text">Görünüm</span></button>
+      <button class="nav-btn" onclick="showPage('history')">▤ <span class="nav-text">Sohbet geçmişi</span></button>
+      <button class="nav-btn" onclick="showPage('system')">⌘ <span class="nav-text">Sistem durumu</span></button>
+      <button class="nav-btn" onclick="showPage('account')">♙ <span class="nav-text">Hesap bilgileri</span></button>
+    </div>
+  </nav>
 
-<nav>
-<div class="menu-label">ANA MENÜ</div>
-<button class="nav-button active" data-page="home"><span class="nav-icon">⌂</span> Ana Sayfa</button>
-<button class="nav-button" id="newChatButton"><span class="nav-icon">＋</span> Yeni Sohbet</button>
-<button class="nav-button" data-page="history"><span class="nav-icon">◷</span> Sohbet Geçmişi</button>
-
-<div class="menu-label">ASİSTAN</div>
-<button class="nav-button" data-page="voice"><span class="nav-icon">◉</span> Sesli Asistan</button>
-
-<div class="menu-label">SİSTEM</div>
-<button class="nav-button" data-page="system"><span class="nav-icon">⌘</span> Sistem Durumu</button>
-<button class="nav-button" data-page="settings"><span class="nav-icon">⚙</span> Ayarlar</button>
-<button class="nav-button" data-page="account"><span class="nav-icon">♙</span> Hesabım</button>
-</nav>
-
-<div class="sidebar-bottom">
-<button class="nav-button" id="logoutButton"><span class="nav-icon">↪</span> Çıkış Yap</button>
-<div class="user-info">
-<div class="avatar">Z</div>
-<div style="min-width:0"><div class="user-email" id="userInfo">Oturum açık</div><div class="user-caption">● Sistem aktif</div></div>
-</div>
-</div>
+  <div class="sidebar-bottom">
+    <button class="nav-btn" onclick="logoutUser()">
+      <span class="nav-icon">⇥</span><span class="nav-text">Çıkış yap</span>
+    </button>
+    <div class="user-card">
+      <div class="avatar" id="userAvatar">Z</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">ZEYDAL Kullanıcısı</div>
+        <div class="user-status">● Çevrimiçi</div>
+      </div>
+    </div>
+  </div>
 </aside>
 
+<div class="mobile-overlay" id="mobileOverlay" onclick="closeMobileMenu()"></div>
+
 <main class="main">
-<header class="topbar">
-<strong id="topTitle">ZEYDAL AI</strong>
-<span class="status" id="connectionStatus">● Sistem hazır</span>
-</header>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="icon-btn" onclick="toggleSidebar()">☰</button>
+      <div class="top-title" id="topTitle">ZEYDAL AI</div>
+    </div>
+    <div class="top-right">
+      <span class="status">● Sistem hazır</span>
+    </div>
+  </header>
 
-<!-- ANA SAYFA -->
-<section id="homePage" class="content">
-<h1 class="page-title">Merhaba, ben ZEYDAL AI.</h1>
-<p class="page-description">Akıllı asistanınız kullanıma hazır. Size nasıl yardımcı olabilirim?</p>
-<div id="chatArea" class="chat-area"></div>
-<form id="chatForm" class="composer">
-<button type="button" class="action-button" id="micButton" title="Sesli komut">🎙</button>
-<input id="messageInput" placeholder="ZEYDAL AI'ya mesaj yaz..." autocomplete="off">
-<button class="send-button" type="submit" id="sendButton">Gönder</button>
-</form>
-</section>
+  <div class="content">
 
-<!-- GEÇMİŞ -->
-<section id="historyPage" class="content hidden">
-<h1 class="page-title">Sohbet Geçmişi</h1>
-<p class="page-description">Önceki konuşmalarınızı görüntüleyin ve devam ettirin.</p>
-<div id="historyList"></div>
-</section>
+    <!-- CHAT PAGE -->
+    <section class="page active" id="page-home">
+      <div class="chat-page">
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo">Z</div>
+          <h1>Nasıl yardımcı olabilirim?</h1>
+          <p>Merhaba! Ben ZEYDAL AI.<br>
+          Sorularını yanıtlamak ve projelerinde sana yardımcı olmak için buradayım.</p>
+          <div class="suggestions">
+            <button class="suggestion" onclick="useSuggestion('Yapay zekâ hakkında bilgi ver.')">✦ Yapay zekâ hakkında bilgi ver</button>
+            <button class="suggestion" onclick="useSuggestion('Bir yazılım projesi geliştirmeme yardımcı ol.')">⌘ Yazılım projesi geliştir</button>
+            <button class="suggestion" onclick="useSuggestion('Bana yeni teknoloji fikirleri öner.')">◈ Yeni teknoloji fikirleri</button>
+            <button class="suggestion" onclick="useSuggestion('Bugün öğrenebileceğim yeni bir konu öner.')">✧ Yeni bir şey öğren</button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </div>
 
-<!-- SESLİ ASİSTAN -->
-<section id="voicePage" class="content hidden">
-<h1 class="page-title">Sesli Asistan</h1>
-<p class="page-description">ZEYDAL AI ile sesli iletişim kurun.</p>
-<div class="settings-section">
-<div class="welcome">
-<div class="core">Z</div>
-<h2>ZEYDAL VOICE</h2>
-<p id="voiceStatus">Sesli asistan hazır.</p>
-<button class="primary" style="max-width:230px" id="voiceStart">🎙 Dinlemeyi Başlat</button>
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Sesli yanıt</strong><small>Asistan cevaplarını sesli okusun.</small></div>
-<input class="toggle" type="checkbox" id="voiceAutoToggle">
-</div>
-<button class="action-button" id="voiceStop">Konuşmayı Durdur</button>
-</div>
-</section>
+      <div class="composer-area">
+        <div class="composer">
+          <button class="mic-btn" id="micButton" title="Sesli giriş" onclick="toggleMic()">🎙</button>
+          <textarea id="messageInput" rows="1" placeholder="ZEYDAL AI'ye mesaj gönder..."
+          onkeydown="handleInputKey(event)" oninput="resizeInput(this)"></textarea>
+          <button class="send-btn" id="sendButton" onclick="sendMessage()">➤</button>
+        </div>
+        <div class="disclaimer">ZEYDAL AI hata yapabilir. Önemli bilgileri kontrol etmeyi unutma.</div>
+      </div>
+    </section>
 
-<!-- SİSTEM -->
-<section id="systemPage" class="content hidden">
-<h1 class="page-title">Sistem Durumu</h1>
-<p class="page-description">ZEYDAL AI sistem bileşenleri.</p>
-<div class="settings-section">
-<h3>◈ Sistem bilgileri</h3>
-<div class="info-card">
-<div>Uygulama: ZEYDAL AI</div>
-<div>Kurumsal sistem: ZEYDRION FORGE ENTERTAINMENT</div>
-<div>Sürüm: 1.0.0</div>
-<div>Kimlik doğrulama: <span id="authStatus">Kontrol ediliyor</span></div>
-<div>API adresi: zeydal-ai-api.zeydal-dev.workers.dev</div>
-<div>Ses desteği: <span id="speechSupport">Kontrol ediliyor</span></div>
-<div>Tarayıcı: <span id="browserStatus">Aktif</span></div>
-</div>
-</div>
-</section>
+    <!-- HISTORY -->
+    <section class="page" id="page-history">
+      <div class="panel-wrap">
+        <h2>Sohbet geçmişi</h2>
+        <p class="panel-description">Önceki konuşmalarına buradan ulaşabilirsin.</p>
+        <div id="historyList"></div>
+        <button class="danger-btn" onclick="clearHistory()">Yerel sohbet geçmişini temizle</button>
+      </div>
+    </section>
 
-<!-- AYARLAR -->
-<section id="settingsPage" class="content hidden">
-<h1 class="page-title">Sistem Ayarları</h1>
-<p class="page-description">ZEYDAL AI deneyimini kişiselleştir.</p>
+    <!-- VOICE SETTINGS -->
+    <section class="page" id="page-voice">
+      <div class="panel-wrap">
+        <h2>Ses ayarları</h2>
+        <p class="panel-description">ZEYDAL AI'nin sesli yanıt tercihlerini düzenle.</p>
+        <div class="setting-card">
+          <h3>Seslendirme</h3>
+          <div class="setting-row">
+            <span>Otomatik seslendirme</span>
+            <input type="checkbox" id="autoSpeak" onchange="saveSettings()">
+          </div>
+          <div class="setting-row">
+            <span>Ses tercihi</span>
+            <select id="voiceGender" onchange="changeVoiceGender()">
+              <option value="female">Kadın sesi</option>
+              <option value="male">Erkek sesi</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Ses seçimi</span>
+            <select id="voiceSelect" onchange="changeVoice()">
+              <option value="">Varsayılan ses</option>
+            </select>
+          </div>
+          <button class="primary-btn" onclick="testVoice()">Sesi dene</button>
+        </div>
+      </div>
+    </section>
 
-<div class="settings-section">
-<h3>🔊 Ses Ayarları</h3>
-<div class="setting-row">
-<div class="setting-info"><strong>Otomatik sesli yanıt</strong><small>Asistan cevaplarını sesli okusun.</small></div>
-<input class="toggle" type="checkbox" id="autoSpeak">
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Ses tercihi</strong><small>Kullanmak istediğiniz ses türü.</small></div>
-<select class="setting-control" id="voiceGender">
-<option value="default">Varsayılan</option><option value="female">Kadın</option><option value="male">Erkek</option>
-</select>
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Konuşma sesi</strong><small>Tarayıcıda bulunan seslerden seçin.</small></div>
-<select class="setting-control" id="voiceSelect"><option value="">Varsayılan ses</option></select>
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Konuşma hızı</strong><small id="speedValue">1.0x</small></div>
-<input class="setting-control" id="speechRate" type="range" min="0.6" max="1.5" step="0.1" value="1">
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Ses testi</strong><small>Seçili ses ayarlarını deneyin.</small></div>
-<button class="action-button" id="testVoice">Sesi Dene</button>
-</div>
-<div class="setting-row">
-<div class="setting-info"><strong>Konuşmayı durdur</strong><small>Devam eden sesli yanıtı kesin.</small></div>
-<button class="action-button" id="stopVoice">Durdur</button>
-</div>
-</div>
+    <!-- VOICE ASSISTANT -->
+    <section class="page" id="page-assistant">
+      <div class="panel-wrap">
+        <h2>Sesli asistan</h2>
+        <p class="panel-description">ZEYDAL AI ile konuşarak iletişim kur.</p>
+        <div class="setting-card" style="text-align:center;padding:35px">
+          <div style="font-size:48px;margin-bottom:15px">🎙</div>
+          <h3 id="voiceStatus">Sesli asistan hazır</h3>
+          <p>Konuşmak için mikrofon düğmesine bas.</p>
+          <button class="primary-btn" onclick="toggleMic()">Mikrofonu başlat</button>
+          <button class="danger-btn" onclick="stopSpeaking()">Sesi durdur</button>
+        </div>
+      </div>
+    </section>
 
-<div class="settings-section">
-<h3>🎨 Görünüm</h3>
-<div class="setting-row">
-<div class="setting-info"><strong>Arayüz teması</strong><small>Koyu veya açık görünüm.</small></div>
-<select class="setting-control" id="themeSelect"><option value="dark">Koyu tema</option><option value="light">Açık tema</option></select>
-</div>
-</div>
+    <!-- APPEARANCE -->
+    <section class="page" id="page-appearance">
+      <div class="panel-wrap">
+        <h2>Görünüm</h2>
+        <p class="panel-description">ZEYDAL AI arayüz tercihleri.</p>
+        <div class="setting-card">
+          <div class="setting-row">
+            <span>Tema</span>
+            <select id="themeSelect" onchange="changeTheme()">
+              <option value="dark">Koyu tema</option>
+              <option value="blue">Lacivert tema</option>
+            </select>
+          </div>
+          <p>ZEYDAL AI'nin kurumsal lacivert ve mavi renkleri korunur.</p>
+        </div>
+      </div>
+    </section>
 
-<div class="settings-section">
-<h3>💬 Sohbet Ayarları</h3>
-<div class="setting-row">
-<div class="setting-info"><strong>Sohbet geçmişini temizle</strong><small>Bu tarayıcıdaki yerel konuşmaları siler.</small></div>
-<button class="danger-button" id="clearChats">Temizle</button>
-</div>
-</div>
-<button class="primary" id="saveSettings">Ayarları Kaydet</button>
-</section>
+    <!-- SYSTEM -->
+    <section class="page" id="page-system">
+      <div class="panel-wrap">
+        <h2>Sistem durumu</h2>
+        <p class="panel-description">Uygulama bağlantı bilgileri.</p>
+        <div class="setting-card">
+          <div class="setting-row"><span>Arayüz</span><span style="color:#65d6a0">● Aktif</span></div>
+          <div class="setting-row"><span>Kimlik doğrulama</span><span id="authStatus">Kontrol ediliyor</span></div>
+          <div class="setting-row"><span>API bağlantısı</span><span id="apiStatus">Kontrol edilmedi</span></div>
+          <div class="setting-row"><span>Ses sistemi</span><span id="speechStatus">Kontrol ediliyor</span></div>
+          <button class="primary-btn" onclick="checkSystem()">Sistemi kontrol et</button>
+        </div>
+      </div>
+    </section>
 
-<!-- HESAP -->
-<section id="accountPage" class="content hidden">
-<h1 class="page-title">Hesabım</h1>
-<p class="page-description">ZEYDAL AI hesap bilgileriniz.</p>
-<div class="settings-section">
-<h3>♙ Kullanıcı Bilgileri</h3>
-<div class="info-card">
-<div>Hesap: <span id="accountEmail">Oturum açık</span></div>
-<div>Durum: Aktif oturum</div>
-<div>Uygulama: ZEYDAL AI</div>
-</div>
-</div>
-<button class="danger-button" id="accountLogout">Çıkış Yap</button>
-</section>
+    <!-- ACCOUNT -->
+    <section class="page" id="page-account">
+      <div class="panel-wrap">
+        <h2>Hesap bilgileri</h2>
+        <p class="panel-description">ZEYDAL AI hesabın.</p>
+        <div class="setting-card">
+          <div class="setting-row"><span>Kullanıcı</span><strong id="accountName">-</strong></div>
+          <div class="setting-row"><span>Hesap durumu</span><span style="color:#65d6a0">Oturum açık</span></div>
+          <button class="danger-btn" onclick="logoutUser()">Çıkış yap</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
 </main>
 </div>
 
-<div id="toast"></div>
+<!-- AUTH -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <div class="welcome-logo" style="margin:0 auto 18px">Z</div>
+    <h2 id="authTitle">ZEYDAL AI</h2>
+    <p id="authDescription">Hesabına giriş yap.</p>
+    <input id="authEmail" type="email" placeholder="E-posta adresi" autocomplete="email">
+    <input id="authPassword" type="password" placeholder="Şifre" autocomplete="current-password">
+    <button class="primary-btn" id="authSubmit" onclick="submitAuth()">Giriş yap</button>
+    <div class="auth-switch" id="authSwitch" onclick="switchAuth()">Hesabın yok mu? Kayıt ol</div>
+    <p id="authError" style="color:#ff8998"></p>
+  </div>
+</div>
 
-<script src="./auth.js"></script>
-<script src="./zeydal-voice.js"></script>
+<div class="toast" id="toast"></div>
+
+<script src="auth.js"></script>
+<script src="zeydal-voice.js"></script>
 
 <script>
 "use strict";
 
-const $=id=>document.getElementById(id);
-const SETTINGS_KEY="zeydal_ai_jarvis_settings";
-const CHAT_KEY="zeydal_conversations_v1";
-const OLD_CHAT_KEY="zeydal_chats";
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "zeydal_conversations_v1";
+const SETTINGS_KEY = "zeydal_ai_jarvis_settings";
 
-const defaults={autoSpeak:false,gender:"default",voiceURI:"",rate:1,theme:"dark"};
-let settings=loadSettings();
-let conversations=[];
-let currentConversationId=null;
-let busy=false;
-let recognition=null;
-let currentUser=null;
+let conversations = [];
+let currentConversationId = null;
+let authMode = "login";
+let recognition = null;
+let isListening = false;
+let isSending = false;
+let currentUser = null;
 
-function loadSettings(){
- try{return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}
- catch{return {...defaults}}
-}
-
-function notify(message){
- const toast=$("toast");
- toast.textContent=message;
- toast.style.display="block";
- clearTimeout(notify.timer);
- notify.timer=setTimeout(()=>toast.style.display="none",2600);
-}
-
-function showError(message){$("errorMessage").textContent=message}
-function getAuth(){
- if(!window.ZEYDAL_AUTH)throw new Error("auth.js yüklenemedi.");
- return window.ZEYDAL_AUTH;
-}
-
-function applySettings(){
- document.body.classList.toggle("light",settings.theme==="light");
- $("autoSpeak").checked=!!settings.autoSpeak;
- $("voiceAutoToggle").checked=!!settings.autoSpeak;
- $("voiceGender").value=settings.gender;
- $("speechRate").value=settings.rate;
- $("speedValue").textContent=Number(settings.rate).toFixed(1)+"x";
- $("themeSelect").value=settings.theme;
-
- if(window.ZEYDAL_VOICE){
-  try{
-   window.ZEYDAL_VOICE.setAutoSpeak(!!settings.autoSpeak);
-   window.ZEYDAL_VOICE.setGender(settings.gender);
-   if(settings.voiceURI)window.ZEYDAL_VOICE.setVoice(settings.voiceURI);
-  }catch(e){console.warn(e)}
- }
-}
-
-function collectSettings(){
- settings={
-  autoSpeak:$("autoSpeak").checked,
-  gender:$("voiceGender").value,
-  voiceURI:$("voiceSelect").value,
-  rate:Number($("speechRate").value),
-  theme:$("themeSelect").value
- };
-}
-
-function saveSettings(){
- collectSettings();
- localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
- applySettings();
- notify("Ayarlar kaydedildi.");
-}
-
-function loadVoices(){
- const select=$("voiceSelect");
- const previous=settings.voiceURI;
- select.innerHTML='<option value="">Varsayılan ses</option>';
- if(!("speechSynthesis" in window))return;
- speechSynthesis.getVoices().forEach(voice=>{
-  const option=document.createElement("option");
-  option.value=voice.voiceURI;
-  option.textContent=voice.name+" ("+voice.lang+")";
-  select.appendChild(option);
- });
- select.value=previous;
-}
-
-function setPage(page){
- const pages=["home","history","voice","system","settings","account"];
- pages.forEach(name=>{
-  $(name+"Page").classList.toggle("hidden",name!==page);
- });
- document.querySelectorAll(".nav-button[data-page]").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===page);
- });
- const titles={home:"ZEYDAL AI",history:"Sohbet Geçmişi",voice:"Sesli Asistan",system:"Sistem Durumu",settings:"Sistem Ayarları",account:"Hesabım"};
- $("topTitle").textContent=titles[page]||"ZEYDAL AI";
- if(page==="history")renderHistory();
- if(page==="settings")loadVoices();
-}
-
-function createConversation(){
- const conversation={
-  id:"chat_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
-  title:"Yeni Sohbet",
-  createdAt:Date.now(),
-  updatedAt:Date.now(),
-  messages:[]
- };
- conversations.unshift(conversation);
- currentConversationId=conversation.id;
- saveConversations();
- renderChats();
- setPage("home");
- $("messageInput").focus();
- notify("Yeni sohbet oluşturuldu.");
-}
-
-function migrateOldChats(){
- try{
-  const old=JSON.parse(localStorage.getItem(OLD_CHAT_KEY)||"[]");
-  if(Array.isArray(old)&&old.length){
-   return [{
-    id:"chat_legacy",
-    title:"Önceki Sohbet",
-    createdAt:Date.now(),
-    updatedAt:Date.now(),
-    messages:old.map(item=>({
-     role:item.role==="user"?"user":"ai",
-     text:String(item.text||""),
-     time:item.time||Date.now()
-    }))
-   }];
-  }
- }catch(e){}
- return [];
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>el.style.display="none",2600);
 }
 
 function loadConversations(){
- try{
-  conversations=JSON.parse(localStorage.getItem(CHAT_KEY)||"null");
-  if(!Array.isArray(conversations))conversations=migrateOldChats();
- }catch{conversations=migrateOldChats()}
- if(!conversations.length)createConversationWithoutNotification();
- else currentConversationId=conversations[0].id;
- saveConversations();
-}
+  try{
+    conversations=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+    if(!Array.isArray(conversations)) conversations=[];
+  }catch(e){conversations=[]}
 
-function createConversationWithoutNotification(){
- const c={id:"chat_"+Date.now(),title:"Yeni Sohbet",createdAt:Date.now(),updatedAt:Date.now(),messages:[]};
- conversations=[c];
- currentConversationId=c.id;
+  if(!conversations.length){
+    try{
+      const old=JSON.parse(localStorage.getItem("zeydal_chats")||"[]");
+      if(Array.isArray(old)){
+        conversations=old.map((c,i)=>({
+          id:c.id||("old_"+i),
+          title:c.title||"Eski sohbet",
+          messages:c.messages||[],
+          updatedAt:c.updatedAt||Date.now()
+        }));
+      }
+    }catch(e){}
+  }
+  saveConversations();
 }
 
 function saveConversations(){
- localStorage.setItem(CHAT_KEY,JSON.stringify(conversations));
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
 }
 
-function currentConversation(){
- return conversations.find(c=>c.id===currentConversationId);
+function createConversation(){
+  const id="chat_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+  const chat={id,title:"Yeni sohbet",messages:[],updatedAt:Date.now()};
+  conversations.unshift(chat);
+  currentConversationId=id;
+  saveConversations();
+  renderMessages();
+  return chat;
 }
 
-function renderChats(){
- const area=$("chatArea");
- area.innerHTML="";
- const conversation=currentConversation();
- if(!conversation||!conversation.messages.length){
-  const welcome=document.createElement("div");
-  welcome.className="welcome";
-  welcome.innerHTML='<div class="core">Z</div><h2>ZEYDAL AI</h2><p>Akıllı asistan sisteminiz hazır.</p>';
-  area.appendChild(welcome);
-  return;
- }
- conversation.messages.forEach(item=>{
-  const div=document.createElement("div");
-  div.className="message "+(item.role==="user"?"user":"ai");
-  const small=document.createElement("small");
-  small.textContent=item.role==="user"?"SİZ":"ZEYDAL AI";
-  const content=document.createElement("div");
-  content.textContent=item.text;
-  div.append(small,content);
-  area.appendChild(div);
- });
- area.scrollTop=area.scrollHeight;
+function getCurrentConversation(){
+  return conversations.find(c=>c.id===currentConversationId);
 }
 
-function addMessage(role,text){
- const c=currentConversation();
- if(!c)return;
- c.messages.push({role,text,time:Date.now()});
- if(role==="user"&&c.messages.filter(m=>m.role==="user").length===1){
-  c.title=text.slice(0,42)+(text.length>42?"...":"");
- }
- c.updatedAt=Date.now();
- saveConversations();
- renderChats();
+function newChat(){
+  createConversation();
+  showPage("home");
+  $("messageInput").focus();
+  closeMobileMenu();
+}
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=$("page-"+name);
+  if(page)page.classList.add("active");
+
+  const titles={
+    home:"ZEYDAL AI",history:"Sohbet geçmişi",voice:"Ses ayarları",
+    assistant:"Sesli asistan",appearance:"Görünüm",
+    system:"Sistem durumu",account:"Hesap bilgileri"
+  };
+  $("topTitle").textContent=titles[name]||"ZEYDAL AI";
+
+  if(name==="history")renderHistory();
+  if(name==="home")renderMessages();
+  closeMobileMenu();
+}
+
+function toggleSettings(){
+  $("settingsMenu").classList.toggle("open");
+}
+
+function toggleSidebar(){
+  if(window.innerWidth<=700){
+    $("sidebar").classList.toggle("mobile-open");
+    $("mobileOverlay").classList.toggle("show");
+  }else{
+    $("sidebar").classList.toggle("collapsed");
+  }
+}
+function closeMobileMenu(){
+  $("sidebar").classList.remove("mobile-open");
+  $("mobileOverlay").classList.remove("show");
+}
+
+function renderMessages(){
+  const chat=getCurrentConversation();
+  const messages=$("messages");
+  const welcome=$("welcome");
+  messages.innerHTML="";
+
+  if(!chat||!chat.messages.length){
+    welcome.style.display="flex";
+    return;
+  }
+  welcome.style.display="none";
+
+  chat.messages.forEach(m=>{
+    const row=document.createElement("div");
+    row.className="message "+(m.role==="user"?"user":"assistant");
+
+    const avatar=document.createElement("div");
+    avatar.className="msg-avatar";
+    avatar.textContent=m.role==="user"?"S":"Z";
+
+    const bubble=document.createElement("div");
+    bubble.className="bubble";
+    bubble.textContent=m.content;
+
+    row.append(avatar,bubble);
+    messages.appendChild(row);
+  });
+  $("page-home").scrollTop=$("page-home").scrollHeight;
+  setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);
 }
 
 function renderHistory(){
- const list=$("historyList");
- list.innerHTML="";
- if(!conversations.length){
-  list.innerHTML='<div class="empty-state">Henüz kayıtlı sohbet bulunmuyor.</div>';
-  return;
- }
- conversations.forEach(c=>{
-  const card=document.createElement("div");
-  card.className="list-card";
-  const row=document.createElement("div");
-  row.className="conversation-item";
-  const open=document.createElement("button");
-  open.className="conversation-open";
-  const title=document.createElement("strong");
-  title.textContent=c.title||"Yeni Sohbet";
-  const small=document.createElement("small");
-  const date=new Date(c.updatedAt||c.createdAt);
-  small.textContent=(c.messages?.length||0)+" mesaj · "+date.toLocaleString("tr-TR");
-  open.append(title,small);
-  open.addEventListener("click",()=>{
-   currentConversationId=c.id;
-   renderChats();
-   setPage("home");
-  });
-  const remove=document.createElement("button");
-  remove.className="danger-button";
-  remove.textContent="Sil";
-  remove.addEventListener("click",()=>{
-   if(!confirm("Bu sohbet silinsin mi?"))return;
-   conversations=conversations.filter(item=>item.id!==c.id);
-   if(currentConversationId===c.id){
-    if(conversations.length)currentConversationId=conversations[0].id;
-    else createConversationWithoutNotification();
-   }
-   saveConversations();
-   renderHistory();
-   renderChats();
-   notify("Sohbet silindi.");
-  });
-  row.append(open,remove);
-  card.appendChild(row);
-  list.appendChild(card);
- });
-}
-
-function showApplication(user){
- currentUser=user||null;
- $("authScreen").classList.add("hidden");
- $("app").classList.remove("hidden");
- const email=user?.email||user?.name||"Oturum açık";
- $("userInfo").textContent=email;
- $("accountEmail").textContent=email;
- $("authStatus").textContent="Aktif";
- loadConversations();
- applySettings();
- loadVoices();
- renderChats();
- setPage("home");
- updateConnection("● Sistem hazır",true);
-}
-
-function updateConnection(message,ok){
- $("connectionStatus").textContent=message;
- $("connectionStatus").style.color=ok?"#5edda6":"#ff626f";
-}
-
-async function login(){
- showError("");
- const email=$("loginEmail").value.trim();
- const password=$("loginPassword").value;
- if(!email||!password){showError("E-posta ve şifre girin.");return}
- $("loginButton").disabled=true;
- $("loginButton").textContent="Giriş yapılıyor...";
- try{
-  const result=await getAuth().login(email,password);
-  if(result?.success===false)throw new Error(result.message||"Giriş başarısız.");
-  showApplication(result?.user||result?.data?.user||{email});
- }catch(e){showError(e.message||"Giriş yapılamadı.")}
- finally{$("loginButton").disabled=false;$("loginButton").textContent="Giriş Yap"}
-}
-
-async function register(){
- showError("");
- const email=$("registerEmail").value.trim();
- const password=$("registerPassword").value;
- if(!email||!password){showError("E-posta ve şifre girin.");return}
- if(password.length<6){showError("Şifre en az 6 karakter olmalıdır.");return}
- $("registerButton").disabled=true;
- try{
-  const result=await getAuth().register(email,password);
-  if(result?.success===false)throw new Error(result.message||"Kayıt başarısız.");
-  if(result?.token||result?.data?.token){
-   showApplication(result?.user||result?.data?.user||{email});
-  }else{
-   $("showLogin").click();
-   showError("Kayıt tamamlandıysa giriş yapabilirsiniz.");
+  const list=$("historyList");
+  list.innerHTML="";
+  if(!conversations.length){
+    list.innerHTML='<p class="panel-description">Henüz sohbet geçmişin bulunmuyor.</p>';
+    return;
   }
- }catch(e){showError(e.message||"Kayıt sırasında hata oluştu.")}
- finally{$("registerButton").disabled=false}
-}
 
-async function logout(){
- stopSpeaking();
- try{await getAuth().logout()}catch(e){console.warn(e)}
- $("app").classList.add("hidden");
- $("authScreen").classList.remove("hidden");
- $("loginPassword").value="";
- showError("Oturum kapatıldı.");
-}
+  conversations.forEach(chat=>{
+    const item=document.createElement("div");
+    item.className="history-item";
 
-async function sendMessage(message){
- if(!message||busy)return;
- if(!currentConversation())createConversationWithoutNotification();
- busy=true;
- $("sendButton").disabled=true;
- $("messageInput").value="";
- addMessage("user",message);
- updateConnection("● Yanıt hazırlanıyor...",true);
+    const title=document.createElement("div");
+    title.className="history-title";
+    title.textContent=chat.title||"Yeni sohbet";
+    title.style.cursor="pointer";
+    title.onclick=()=>{
+      currentConversationId=chat.id;
+      showPage("home");
+    };
 
- try{
-  const c=currentConversation();
-  const history=c.messages.slice(0,-1).slice(-20).map(item=>({
-   role:item.role==="user"?"user":"model",
-   parts:[{text:item.text}]
-  }));
-  const response=await getAuth().request("chat",{
-   message,history,conversation_id:null
+    const actions=document.createElement("div");
+    const open=document.createElement("button");
+    open.className="small-btn";
+    open.textContent="Aç";
+    open.onclick=()=>{currentConversationId=chat.id;showPage("home")};
+
+    const del=document.createElement("button");
+    del.className="small-btn";
+    del.textContent="Sil";
+    del.onclick=()=>{
+      if(!confirm("Bu sohbet silinsin mi?"))return;
+      conversations=conversations.filter(c=>c.id!==chat.id);
+      if(currentConversationId===chat.id)currentConversationId=null;
+      saveConversations();
+      renderHistory();
+    };
+
+    actions.append(open,del);
+    item.append(title,actions);
+    list.appendChild(item);
   });
-  if(response?.success===false)throw new Error(response.message||"Yanıt alınamadı.");
-  const reply=response?.reply||response?.response||response?.message||response?.text;
-  if(!reply)throw new Error("Asistandan boş yanıt geldi.");
-  addMessage("ai",String(reply));
-  if(settings.autoSpeak)speakText(String(reply));
-  updateConnection("● Sistem hazır",true);
- }catch(e){
-  addMessage("ai","Bağlantı hatası: "+(e.message||"Bilinmeyen hata"));
-  updateConnection("● Bağlantı hatası",false);
- }finally{
-  busy=false;
-  $("sendButton").disabled=false;
-  $("messageInput").focus();
- }
 }
 
-function speakText(text){
- if(window.ZEYDAL_VOICE){
-  try{window.ZEYDAL_VOICE.speak(text,{rate:settings.rate});return}catch(e){console.warn(e)}
- }
- if("speechSynthesis" in window){
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang="tr-TR";
-  utterance.rate=settings.rate;
-  speechSynthesis.speak(utterance);
- }
+function clearHistory(){
+  if(!confirm("Bu cihazdaki yerel sohbet geçmişi temizlensin mi?"))return;
+  conversations=[];
+  currentConversationId=null;
+  saveConversations();
+  renderHistory();
+  renderMessages();
+  toast("Yerel sohbet geçmişi temizlendi.");
+}
+
+function useSuggestion(text){
+  $("messageInput").value=text;
+  sendMessage();
+}
+
+function resizeInput(el){
+  el.style.height="auto";
+  el.style.height=Math.min(el.scrollHeight,170)+"px";
+}
+
+function handleInputKey(event){
+  if(event.key==="Enter"&&!event.shiftKey){
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function addMessage(role,content){
+  let chat=getCurrentConversation();
+  if(!chat)chat=createConversation();
+
+  chat.messages.push({role,content});
+  chat.updatedAt=Date.now();
+
+  if(role==="user"&&chat.messages.filter(m=>m.role==="user").length===1){
+    chat.title=content.slice(0,45)+(content.length>45?"…":"");
+  }
+  saveConversations();
+  renderMessages();
+}
+
+async function sendMessage(){
+  if(isSending)return;
+  const input=$("messageInput");
+  const message=input.value.trim();
+  if(!message)return;
+
+  if(!window.ZEYDAL_AUTH){
+    toast("Kimlik doğrulama sistemi yüklenemedi.");
+    return;
+  }
+
+  if(!window.ZEYDAL_AUTH.isLoggedIn()){
+    $("authOverlay").style.display="flex";
+    toast("Devam etmek için giriş yapmalısın.");
+    return;
+  }
+
+  isSending=true;
+  $("sendButton").disabled=true;
+  input.value="";
+  input.style.height="28px";
+
+  addMessage("user",message);
+
+  const chat=getCurrentConversation();
+  const history=chat.messages.slice(0,-1).map(m=>({
+    role:m.role,content:m.content
+  }));
+
+  const typingId="typing_"+Date.now();
+  const typing=document.createElement("div");
+  typing.id=typingId;
+  typing.className="message assistant";
+  typing.innerHTML='<div class="msg-avatar">Z</div><div class="bubble">ZEYDAL AI düşünüyor...</div>';
+  $("messages").appendChild(typing);
+
+  try{
+    const response=await window.ZEYDAL_AUTH.request("chat",{
+      message:message,
+      history:history,
+      conversation_id:null
+    });
+
+    const reply=response?.reply||
+      response?.response||
+      response?.message||
+      response?.text;
+
+    if(!reply)throw new Error(response?.error||"Yanıt alınamadı.");
+
+    addMessage("assistant",String(reply));
+
+    const settings=getSettings();
+    if(settings.autoSpeak&&window.ZEYDAL_VOICE){
+      window.ZEYDAL_VOICE.speak(String(reply));
+    }
+  }catch(error){
+    addMessage("assistant","Üzgünüm, şu anda yanıt alınamadı. Bağlantını kontrol edip tekrar deneyebilirsin.");
+    console.error("ZEYDAL AI:",error);
+    toast(error.message||"Bağlantı hatası.");
+  }finally{
+    $(typingId)?.remove();
+    isSending=false;
+    $("sendButton").disabled=false;
+    renderHistory();
+  }
+}
+
+/* AUTH */
+function switchAuth(){
+  authMode=authMode==="login"?"register":"login";
+  $("authTitle").textContent=authMode==="login"?"ZEYDAL AI":"Hesap oluştur";
+  $("authDescription").textContent=authMode==="login"?"Hesabına giriş yap.":"Yeni ZEYDAL AI hesabını oluştur.";
+  $("authSubmit").textContent=authMode==="login"?"Giriş yap":"Kayıt ol";
+  $("authSwitch").textContent=authMode==="login"?"Hesabın yok mu? Kayıt ol":"Zaten hesabın var mı? Giriş yap";
+  $("authError").textContent="";
+}
+
+async function submitAuth(){
+  const email=$("authEmail").value.trim();
+  const password=$("authPassword").value;
+  $("authError").textContent="";
+
+  if(!email||!password){
+    $("authError").textContent="E-posta ve şifre gerekli.";
+    return;
+  }
+
+  try{
+    const result=authMode==="login"
+      ?await window.ZEYDAL_AUTH.login(email,password)
+      :await window.ZEYDAL_AUTH.register(email,password);
+
+    if(result===false||result?.success===false){
+      throw new Error(result?.error||"İşlem başarısız.");
+    }
+
+    $("authOverlay").style.display="none";
+    toast(authMode==="login"?"Giriş başarılı.":"Kayıt başarılı.");
+    await initialize();
+  }catch(error){
+    $("authError").textContent=error.message||"İşlem başarısız.";
+  }
+}
+
+async function logoutUser(){
+  if(!confirm("Hesabından çıkış yapmak istiyor musun?"))return;
+  try{
+    await window.ZEYDAL_AUTH.logout();
+    currentUser=null;
+    $("authOverlay").style.display="flex";
+    toast("Çıkış yapıldı.");
+  }catch(error){
+    toast("Çıkış işlemi tamamlanamadı.");
+  }
+}
+
+/* SETTINGS */
+function getSettings(){
+  try{
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}");
+  }catch(e){return {}}
+}
+
+function saveSettings(){
+  const settings={
+    autoSpeak:$("autoSpeak").checked,
+    gender:$("voiceGender").value,
+    theme:$("themeSelect").value,
+    voice:$("voiceSelect").value
+  };
+  localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
+
+  if(window.ZEYDAL_VOICE){
+    window.ZEYDAL_VOICE.setAutoSpeak(settings.autoSpeak);
+  }
+  toast("Ayarlar kaydedildi.");
+}
+
+function loadSettings(){
+  const s=getSettings();
+  $("autoSpeak").checked=!!s.autoSpeak;
+  $("voiceGender").value=s.gender||"female";
+  $("themeSelect").value=s.theme||"dark";
+
+  if(window.ZEYDAL_VOICE){
+    window.ZEYDAL_VOICE.setAutoSpeak(!!s.autoSpeak);
+    window.ZEYDAL_VOICE.setGender(s.gender||"female");
+    loadVoices();
+  }
+  applyTheme(s.theme||"dark");
+}
+
+function changeVoiceGender(){
+  if(window.ZEYDAL_VOICE){
+    window.ZEYDAL_VOICE.setGender($("voiceGender").value);
+    window.ZEYDAL_VOICE.refreshVoices();
+  }
+  loadVoices();
+  saveSettings();
+}
+
+function loadVoices(){
+  if(!("speechSynthesis" in window))return;
+  const select=$("voiceSelect");
+  const previous=getSettings().voice||"";
+  const voices=speechSynthesis.getVoices();
+  select.innerHTML='<option value="">Varsayılan ses</option>';
+
+  voices.filter(v=>v.lang.toLowerCase().startsWith("tr")).forEach(v=>{
+    const option=document.createElement("option");
+    option.value=v.voiceURI;
+    option.textContent=v.name;
+    select.appendChild(option);
+  });
+  select.value=previous;
+}
+
+function changeVoice(){
+  if(window.ZEYDAL_VOICE&&$("voiceSelect").value){
+    window.ZEYDAL_VOICE.setVoice($("voiceSelect").value);
+  }
+  saveSettings();
+}
+
+function testVoice(){
+  if(window.ZEYDAL_VOICE){
+    window.ZEYDAL_VOICE.speak("Merhaba. Ben ZEYDAL AI. Nasıl yardımcı olabilirim?");
+  }else{
+    toast("Ses sistemi yüklenemedi.");
+  }
 }
 
 function stopSpeaking(){
- if(window.ZEYDAL_VOICE){
-  try{window.ZEYDAL_VOICE.stop()}catch(e){}
- }
- if("speechSynthesis" in window)speechSynthesis.cancel();
- $("voiceStatus").textContent="Sesli yanıt durduruldu.";
+  if(window.ZEYDAL_VOICE)window.ZEYDAL_VOICE.stop();
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  toast("Ses durduruldu.");
 }
 
-function startMicrophone(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){notify("Tarayıcınız ses tanımayı desteklemiyor.");return}
- if(recognition){try{recognition.stop()}catch(e){}recognition=null}
- recognition=new SpeechRecognition();
- recognition.lang="tr-TR";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onstart=()=>{
-  notify("Sizi dinliyorum...");
-  $("voiceStatus").textContent="Sizi dinliyorum...";
- };
- recognition.onresult=event=>{
-  const transcript=event.results[0][0].transcript.trim();
-  const command=transcript.toLocaleLowerCase("tr-TR");
-  if(["sus","sesini kes","konuşmayı durdur","dur"].includes(command)){
-   stopSpeaking();return;
+function applyTheme(theme){
+  if(theme==="blue"){
+    document.documentElement.style.setProperty("--bg","#0c192b");
+    document.documentElement.style.setProperty("--sidebar","#071323");
+  }else{
+    document.documentElement.style.setProperty("--bg","#101827");
+    document.documentElement.style.setProperty("--sidebar","#0b1220");
   }
-  $("messageInput").value=transcript;
-  setPage("home");
-  sendMessage(transcript);
- };
- recognition.onerror=()=>{$("voiceStatus").textContent="Mikrofon kullanılamadı.";notify("Mikrofon kullanılamadı.")};
- recognition.onend=()=>{recognition=null;$("voiceStatus").textContent="Sesli asistan hazır."};
- try{recognition.start()}catch(e){notify("Mikrofon başlatılamadı.")}
+}
+function changeTheme(){
+  applyTheme($("themeSelect").value);
+  saveSettings();
 }
 
-/* MENÜ */
-document.querySelectorAll(".nav-button[data-page]").forEach(button=>{
- button.addEventListener("click",()=>setPage(button.dataset.page));
-});
-$("newChatButton").addEventListener("click",createConversation);
+/* MICROPHONE */
+function toggleMic(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    toast("Tarayıcın ses tanımayı desteklemiyor.");
+    return;
+  }
 
-/* GİRİŞ / KAYIT */
-$("showRegister").addEventListener("click",()=>{
- $("loginForm").classList.add("hidden");
- $("registerForm").classList.remove("hidden");
- showError("");
-});
-$("showLogin").addEventListener("click",()=>{
- $("registerForm").classList.add("hidden");
- $("loginForm").classList.remove("hidden");
- showError("");
-});
-$("loginButton").addEventListener("click",login);
-$("registerButton").addEventListener("click",register);
-$("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
-$("registerPassword").addEventListener("keydown",e=>{if(e.key==="Enter")register()});
-$("logoutButton").addEventListener("click",logout);
-$("accountLogout").addEventListener("click",logout);
+  if(isListening){
+    recognition?.stop();
+    return;
+  }
 
-/* SOHBET */
-$("chatForm").addEventListener("submit",e=>{
- e.preventDefault();
- sendMessage($("messageInput").value.trim());
-});
-$("micButton").addEventListener("click",startMicrophone);
-$("voiceStart").addEventListener("click",startMicrophone);
-$("voiceStop").addEventListener("click",stopSpeaking);
-$("stopVoice").addEventListener("click",stopSpeaking);
+  recognition=new SpeechRecognition();
+  recognition.lang="tr-TR";
+  recognition.continuous=false;
+  recognition.interimResults=true;
 
-/* AYARLAR */
-$("saveSettings").addEventListener("click",saveSettings);
-$("autoSpeak").addEventListener("change",saveSettings);
-$("voiceAutoToggle").addEventListener("change",()=>{
- $("autoSpeak").checked=$("voiceAutoToggle").checked;
- saveSettings();
-});
-$("voiceGender").addEventListener("change",()=>{
- settings.gender=$("voiceGender").value;
- if(window.ZEYDAL_VOICE){
-  try{window.ZEYDAL_VOICE.setGender(settings.gender)}catch(e){}
- }
- loadVoices();
-});
-$("voiceSelect").addEventListener("change",()=>{
- settings.voiceURI=$("voiceSelect").value;
- if(window.ZEYDAL_VOICE){
-  try{window.ZEYDAL_VOICE.setVoice(settings.voiceURI)}catch(e){}
- }
-});
-$("speechRate").addEventListener("input",()=>{
- $("speedValue").textContent=Number($("speechRate").value).toFixed(1)+"x";
-});
-$("themeSelect").addEventListener("change",()=>{
- settings.theme=$("themeSelect").value;
- applySettings();
-});
-$("testVoice").addEventListener("click",()=>{
- collectSettings();
- speakText("Merhaba. Ben ZEYDAL AI. Sistemlerim hazır.");
-});
-$("clearChats").addEventListener("click",()=>{
- if(!confirm("Bu tarayıcıdaki tüm sohbet geçmişi silinsin mi?"))return;
- conversations=[];
- createConversationWithoutNotification();
- saveConversations();
- renderChats();
- notify("Sohbet geçmişi temizlendi.");
-});
+  recognition.onstart=()=>{
+    isListening=true;
+    $("micButton").classList.add("listening");
+    $("voiceStatus").textContent="Seni dinliyorum...";
+  };
 
-/* SES */
-if("speechSynthesis" in window){
- speechSynthesis.onvoiceschanged=loadVoices;
- $("speechSupport").textContent="Destekleniyor";
-}else{
- $("speechSupport").textContent="Desteklenmiyor";
+  recognition.onresult=event=>{
+    let transcript="";
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      transcript+=event.results[i][0].transcript;
+    }
+
+    const command=transcript.trim().toLocaleLowerCase("tr-TR");
+    if(command==="sus"||command==="sesini kes"){
+      stopSpeaking();
+      return;
+    }
+    $("messageInput").value=transcript;
+  };
+
+  recognition.onerror=event=>{
+    toast("Mikrofon hatası: "+event.error);
+  };
+
+  recognition.onend=()=>{
+    isListening=false;
+    $("micButton").classList.remove("listening");
+    $("voiceStatus").textContent="Sesli asistan hazır";
+    if($("messageInput").value.trim())sendMessage();
+  };
+
+  recognition.start();
+}
+
+/* SYSTEM */
+async function checkSystem(){
+  $("authStatus").textContent=window.ZEYDAL_AUTH?.isLoggedIn()?"● Aktif":"● Oturum yok";
+  $("speechStatus").textContent=("speechSynthesis" in window)?"● Destekleniyor":"● Desteklenmiyor";
+
+  $("apiStatus").textContent="Kontrol ediliyor...";
+  try{
+    const result=await fetch("https://zeydal-ai-api.zeydal-dev.workers.dev",{
+      method:"GET"
+    });
+    $("apiStatus").textContent=result.ok?"● Erişilebilir":"● Yanıt: "+result.status;
+  }catch(e){
+    $("apiStatus").textContent="● Kontrol edilemedi";
+  }
 }
 
 async function initialize(){
- applySettings();
- if(!window.ZEYDAL_AUTH){
-  showError("auth.js dosyası yüklenemedi.");
-  return;
- }
- try{
-  const result=await getAuth().checkSession();
-  if(result===true||result?.success===true){
-   showApplication(result?.user||result?.data?.user||null);
-  }else{
-   $("authScreen").classList.remove("hidden");
-   $("app").classList.add("hidden");
+  loadConversations();
+  loadSettings();
+
+  if(!window.ZEYDAL_AUTH){
+    toast("auth.js yüklenemedi. Dosya yolunu kontrol et.");
+    $("authOverlay").style.display="flex";
+    return;
   }
- }catch(e){
-  $("authScreen").classList.remove("hidden");
-  $("app").classList.add("hidden");
- }
+
+  try{
+    const result=await window.ZEYDAL_AUTH.checkSession();
+    const loggedIn=result===true||result?.success===true||!!result?.user;
+
+    if(!loggedIn){
+      $("authOverlay").style.display="flex";
+      return;
+    }
+
+    currentUser=result?.user||null;
+    const name=currentUser?.name||currentUser?.email||"ZEYDAL Kullanıcısı";
+    $("userName").textContent=name;
+    $("accountName").textContent=name;
+    $("userAvatar").textContent=name.charAt(0).toUpperCase();
+    $("authOverlay").style.display="none";
+
+    if(!currentConversationId&&conversations.length){
+      currentConversationId=conversations[0].id;
+    }
+    renderMessages();
+    renderHistory();
+  }catch(error){
+    console.error(error);
+    $("authOverlay").style.display="flex";
+  }
 }
 
-initialize();
+window.addEventListener("load",()=>{
+  initialize();
+  if("speechSynthesis" in window){
+    speechSynthesis.onvoiceschanged=loadVoices;
+  }
+});
 </script>
 </body>
 </html>
