@@ -232,7 +232,7 @@
       preference: selectedGender,
       voice: voice ? voice.name : null,
       detectedGender: voice ? inferGender(voice) : "unknown",
-      availableTurkishVoices: getAvailableVoices()
+      availableVoices: getAvailableVoices()
     };
   }
 
