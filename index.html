@@ -151,7 +151,7 @@ select,.field{background:#0e1929;color:white;border:1px solid #34445c;border-rad
 .sidebar .submenu .nav-btn{padding:8px 9px}
 .sidebar .user-card{padding:11px 5px 2px}
 .sidebar .avatar{background:#203c65}
-.sidebar.collapsed{width:76px;min-width:76px;padding:13px 9px}
+.asset-grid,.plugin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}.asset-thumb{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#0e1929}.asset-name{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:6px}.plugin-card{background:#111c2c;border:1px solid var(--border);padding:14px;border-radius:12px}.plugin-card h3{font-size:14px;margin:0 0 7px}.plugin-card p{font-size:11px;color:var(--muted);line-height:1.5;min-height:48px}.plugin-tag{font-size:10px;color:#8bbaff}.plugin-filters{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.plugin-filters button{font-size:11px;padding:8px 10px}.asset-file{padding:10px;border-bottom:1px solid var(--border);font-size:12px;overflow-wrap:anywhere}.hidden-nav{display:none!important}.sidebar.collapsed .nav-btn[data-page="images"],.sidebar.collapsed .nav-btn[data-page="library"],.sidebar.collapsed .nav-btn[data-page="plugins"]{display:flex}@media(max-width:700px){.asset-grid,.plugin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.sidebar.collapsed{width:76px;min-width:76px;padding:13px 9px}
 .sidebar.collapsed .brand-text,.sidebar.collapsed .new-chat-btn .nav-text,.sidebar.collapsed .sidebar-search input,.sidebar.collapsed .sidebar-search>span,.sidebar.collapsed .sidebar-history,.sidebar.collapsed .nav-text,.sidebar.collapsed .user-info{display:none}
 .sidebar.collapsed .brand{justify-content:center;padding:7px 0}
 .sidebar.collapsed .sidebar-brand-row{flex-direction:column}
@@ -184,13 +184,25 @@ select,.field{background:#0e1929;color:white;border:1px solid #34445c;border-rad
     <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="Menüyü daralt">◧</button>
   </div>
   <button class="new-chat-btn" onclick="newChat()"><span>＋</span><span class="nav-text">Yeni sohbet</span></button>
+  <div class="nav">
+    <button class="nav-btn" data-page="images" onclick="showPage('images')"><span class="nav-icon">▧</span><span class="nav-text">Görseller</span></button>
+    <button class="nav-btn" data-page="library" onclick="showPage('library')"><span class="nav-icon">▤</span><span class="nav-text">Kitaplık</span></button>
+    <button class="nav-btn" data-page="plugins" onclick="showPage('plugins')"><span class="nav-icon">▦</span><span class="nav-text">Eklentiler</span></button>
+  </div>
   <label class="sidebar-search"><span>⌕</span><input id="sidebarSearch" type="search" placeholder="Sohbetlerde ara" oninput="renderSidebarChats()"></label>
   <div class="sidebar-history">
     <div class="nav-label">SON SOHBETLER</div>
     <div id="sidebarChatList" class="sidebar-chat-list"></div>
   </div>
   <div class="sidebar-bottom">
-    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">▤</span><span class="nav-text">Tüm sohbetler</span></button>
+    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">◷</span><span class="nav-text">Tüm sohbetler</span></button>
+    <button class="nav-btn" id="moreToggle" onclick="toggleMore()"><span class="nav-icon">•••</span><span class="nav-text">Daha fazla</span><span class="nav-text nav-arrow" id="moreArrow">⌄</span></button>
+    <div class="submenu" id="moreMenu">
+      <button class="nav-btn" data-page="schedules" onclick="showPage('schedules')"><span class="nav-icon">◷</span><span class="nav-text">Zamanlamalar</span></button>
+      <button class="nav-btn" data-page="maps" onclick="showPage('maps')"><span class="nav-icon">⌖</span><span class="nav-text">Haritalar</span></button>
+      <button class="nav-btn" data-page="wordpress" onclick="showPage('wordpress')"><span class="nav-icon">W</span><span class="nav-text">WordPress</span></button>
+      <button class="nav-btn" data-page="customize" onclick="showPage('customize')"><span class="nav-icon">☷</span><span class="nav-text">Kenar çubuğunu özelleştir</span></button>
+    </div>
     <button class="nav-btn" id="settingsToggle" onclick="toggleSettings()"><span class="nav-icon">⚙</span><span class="nav-text">Ayarlar</span><span class="nav-text nav-arrow" id="settingsArrow">⌄</span></button>
     <div class="submenu" id="settingsMenu">
       <button class="nav-btn" data-page="voice" onclick="showPage('voice')"><span class="nav-icon">◉</span><span class="nav-text">Ses ayarları</span></button>
@@ -241,6 +253,20 @@ select,.field{background:#0e1929;color:white;border:1px solid #34445c;border-rad
 </section>
 
 <section class="page" id="page-history"><div class="panel-wrap"><h2>Sohbet geçmişi</h2><p class="panel-description">Önceki konuşmalarına buradan ulaşabilirsin.</p><div id="historyList"></div><button class="danger-btn" onclick="clearHistory()">Yerel sohbet geçmişini temizle</button></div></section>
+
+<section class="page" id="page-images"><div class="panel-wrap"><h2>Görseller</h2><p class="panel-description">Görsel dosyalarını bu oturumda görüntüle. Üretim ve bulut geçmişi için ayrıca görsel API bağlantısı gerekir.</p><div class="setting-card"><h3>Görsel yükle</h3><input id="imageUpload" type="file" accept="image/*" multiple onchange="previewImages(event)"><div id="imageGallery" class="asset-grid"></div></div></div></section>
+
+<section class="page" id="page-library"><div class="panel-wrap"><h2>Kitaplık</h2><p class="panel-description">Dosyalarını bu tarayıcı oturumunda seçip listeleyebilirsin. Dosyalar sunucuya yüklenmez.</p><div class="setting-card"><h3>Dosya ekle</h3><input id="libraryUpload" type="file" multiple onchange="addLibraryFiles(event)"><div id="libraryList"></div></div></div></section>
+
+<section class="page" id="page-plugins"><div class="panel-wrap"><h2>Eklentiler</h2><p class="panel-description">ZEYDAL AI için entegrasyon kataloğu. Bir eklentinin gerçekten çalışması için ilgili servis hesabı, izinler ve güvenli sunucu bağlantısı kurulmalıdır.</p><div class="setting-card"><input id="pluginSearch" class="field" style="width:100%;max-width:none" placeholder="Eklenti ara..." oninput="filterPlugins()"><div class="plugin-filters"><button class="primary-btn" onclick="setPluginFilter('all')">Tümü</button><button class="danger-btn" onclick="setPluginFilter('productivity')">Üretkenlik</button><button class="danger-btn" onclick="setPluginFilter('development')">Geliştirme</button><button class="danger-btn" onclick="setPluginFilter('content')">İçerik</button><button class="danger-btn" onclick="setPluginFilter('data')">Veri</button></div><div id="pluginCatalog" class="plugin-grid"></div></div></div></section>
+
+<section class="page" id="page-schedules"><div class="panel-wrap"><h2>Zamanlamalar</h2><p class="panel-description">Burada oluşturulan kayıtlar bu tarayıcıda saklanır; otomatik arka plan çalışması için zamanlama servisi gerekir.</p><div class="setting-card"><h3>Yeni zamanlama</h3><input id="scheduleTitle" class="field" style="max-width:none;width:100%;margin:8px 0" placeholder="Örn. Haftalık proje özeti"><div class="setting-row"><span>Tarih ve saat</span><input id="scheduleDate" type="datetime-local" class="field"></div><button class="primary-btn" onclick="saveSchedule()">Zamanlamayı kaydet</button><div id="scheduleList" style="margin-top:15px"></div></div></div></section>
+
+<section class="page" id="page-maps"><div class="panel-wrap"><h2>Haritalar</h2><p class="panel-description">Adres veya yer adı arayarak haritada aç.</p><div class="setting-card"><div class="setting-row"><input id="mapQuery" class="field" style="max-width:none;flex:1" placeholder="Adres, şehir veya yer adı"><button class="primary-btn" onclick="openMapSearch()">Haritada aç</button></div><iframe id="mapFrame" title="Harita" loading="lazy" style="width:100%;height:390px;border:0;border-radius:12px;margin-top:12px" src="https://www.google.com/maps"></iframe></div></div></section>
+
+<section class="page" id="page-wordpress"><div class="panel-wrap"><h2>WordPress</h2><p class="panel-description">WordPress siteni ZEYDAL AI ile yönetmek için güvenli bağlantı alanı.</p><div class="setting-card"><h3>Site bağlantısı</h3><p>Site adresini ekleyerek entegrasyon hazırlığını başlatabilirsin. İçerik oluşturma, yazı düzenleme ve yayınlama işlemleri REST API ve uygulama parolası gibi güvenli kimlik doğrulama bağlantısı gerektirir.</p><input id="wpSiteUrl" class="field" style="width:100%;max-width:none;margin:8px 0" placeholder="https://siteadresin.com"><button class="primary-btn" onclick="saveWordPressSite()">Site adresini kaydet</button><p id="wpConnectionStatus">Henüz WordPress hesabı bağlanmadı.</p></div></div></section>
+
+<section class="page" id="page-customize"><div class="panel-wrap"><h2>Kenar çubuğunu özelleştir</h2><p class="panel-description">Görünmesini istediğin kısayolları seç. Tercihlerin bu tarayıcıda saklanır.</p><div class="setting-card" id="sidebarPreferences"><div class="setting-row"><span>Görseller</span><input type="checkbox" data-nav="images" checked onchange="saveSidebarPreferences()"></div><div class="setting-row"><span>Kitaplık</span><input type="checkbox" data-nav="library" checked onchange="saveSidebarPreferences()"></div><div class="setting-row"><span>Eklentiler</span><input type="checkbox" data-nav="plugins" checked onchange="saveSidebarPreferences()"></div><div class="setting-row"><span>Daha fazla</span><input type="checkbox" data-nav="more" checked onchange="saveSidebarPreferences()"></div><div class="setting-row"><span>Tüm sohbetler</span><input type="checkbox" data-nav="history" checked onchange="saveSidebarPreferences()"></div><button class="primary-btn" onclick="resetSidebarPreferences()">Varsayılana dön</button></div></div></section>
 
 <section class="page" id="page-voice">
 <div class="panel-wrap"><h2>Ses ayarları</h2><p class="panel-description">ZEYDAL AI'nin sesli yanıt tercihlerini düzenle.</p>
@@ -326,9 +352,9 @@ function showPage(name){
   });
 
   const titles={
-    home:"ZEYDAL AI",history:"Sohbet geçmişi",voice:"Ses ayarları",
-    assistant:"Sesli asistan",appearance:"Görünüm",
-    system:"Sistem durumu",account:"Hesap bilgileri"
+    home:"ZEYDAL AI",history:"Sohbet geçmişi",images:"Görseller",library:"Kitaplık",plugins:"Eklentiler",
+    schedules:"Zamanlamalar",maps:"Haritalar",wordpress:"WordPress",customize:"Kenar çubuğunu özelleştir",
+    voice:"Ses ayarları",assistant:"Sesli asistan",appearance:"Görünüm",system:"Sistem durumu",account:"Hesap bilgileri"
   };
 
   $("topTitle").textContent=titles[name]||"ZEYDAL AI";
@@ -341,6 +367,11 @@ function showPage(name){
   $("content").scrollTo(0,0);
 }
 
+function toggleMore(){
+  const menu=$("moreMenu");
+  const isOpen=menu.classList.toggle("open");
+  $("moreArrow").textContent=isOpen?"⌃":"⌄";
+}
 function toggleSettings(){
   const menu=$("settingsMenu");
   const isOpen=menu.classList.toggle("open");
@@ -426,6 +457,108 @@ function removeLocation(){
   $("locationStatus").classList.remove("show");
   $("locationButton").classList.remove("active");
   toast("Konum paylaşımı kaldırıldı.");
+}
+
+/* WORKSPACE TOOLS */
+let pluginFilter="all";
+const pluginItems=[
+ ["WordPress","content","Site, yazı ve sayfa yönetimi","Bağlantı altyapısı gerekli"],
+ ["GitHub","development","Depolar, kod ve sürüm takibi","Bağlantı altyapısı gerekli"],
+ ["Google Drive","productivity","Dosya ve belge erişimi","Bağlantı altyapısı gerekli"],
+ ["Google Calendar","productivity","Takvim ve etkinlik yönetimi","Bağlantı altyapısı gerekli"],
+ ["Gmail","productivity","E-posta arama ve taslak hazırlama","Bağlantı altyapısı gerekli"],
+ ["Microsoft Outlook","productivity","E-posta ve takvim","Bağlantı altyapısı gerekli"],
+ ["Slack","productivity","Ekip mesajları ve kanallar","Bağlantı altyapısı gerekli"],
+ ["Discord","productivity","Topluluk ve sunucu işlemleri","Bağlantı altyapısı gerekli"],
+ ["Notion","productivity","Notlar, sayfalar ve bilgi alanı","Bağlantı altyapısı gerekli"],
+ ["Trello","productivity","Görev ve pano yönetimi","Bağlantı altyapısı gerekli"],
+ ["Figma","content","Tasarım dosyaları ve yorumlar","Bağlantı altyapısı gerekli"],
+ ["Canva","content","Tasarım ve içerik üretimi","Bağlantı altyapısı gerekli"],
+ ["YouTube","content","Video ve kanal arama","Bağlantı altyapısı gerekli"],
+ ["Spotify","content","Müzik ve podcast arama","Bağlantı altyapısı gerekli"],
+ ["Dropbox","productivity","Bulut dosyaları","Bağlantı altyapısı gerekli"],
+ ["Airtable","data","Tablolar ve veri tabanları","Bağlantı altyapısı gerekli"],
+ ["Google Sheets","data","E-tablolar ve raporlar","Bağlantı altyapısı gerekli"],
+ ["Zapier","development","Otomasyon bağlantıları","Bağlantı altyapısı gerekli"],
+ ["Make","development","İş akışı otomasyonu","Bağlantı altyapısı gerekli"],
+ ["Web arama","data","İnternet üzerinde bilgi arama","Sunucu araması gerekli"]
+];
+function renderPlugins(){
+ const root=$("pluginCatalog");if(!root)return;
+ const q=($("pluginSearch")?.value||"").toLocaleLowerCase("tr-TR");root.innerHTML="";
+ pluginItems.filter(p=>(pluginFilter==="all"||p[1]===pluginFilter)&&p.join(" ").toLocaleLowerCase("tr-TR").includes(q)).forEach(p=>{
+  const card=document.createElement("div");card.className="plugin-card";
+  const h=document.createElement("h3");h.textContent=p[0];
+  const d=document.createElement("p");d.textContent=p[2];
+  const tag=document.createElement("div");tag.className="plugin-tag";tag.textContent=p[3];
+  card.append(h,d,tag);root.appendChild(card);
+ });
+}
+function filterPlugins(){renderPlugins()}
+function setPluginFilter(filter){pluginFilter=filter;renderPlugins()}
+function previewImages(event){
+ const root=$("imageGallery");root.innerHTML="";
+ Array.from(event.target.files||[]).forEach(file=>{
+  if(!file.type.startsWith("image/"))return;
+  const wrap=document.createElement("div");const img=document.createElement("img");
+  img.className="asset-thumb";img.alt=file.name;img.src=URL.createObjectURL(file);
+  const name=document.createElement("div");name.className="asset-name";name.textContent=file.name;
+  wrap.append(img,name);root.appendChild(wrap);
+ });
+}
+function addLibraryFiles(event){
+ const root=$("libraryList");
+ Array.from(event.target.files||[]).forEach(file=>{
+  const row=document.createElement("div");row.className="asset-file";
+  row.textContent=file.name+" · "+Math.max(1,Math.round(file.size/1024))+" KB";root.appendChild(row);
+ });
+}
+function saveSchedule(){
+ const title=$("scheduleTitle").value.trim(),date=$("scheduleDate").value;
+ if(!title||!date){toast("Başlık ve tarih gerekli.");return}
+ const items=JSON.parse(localStorage.getItem("zeydal_schedules")||"[]");
+ items.push({id:Date.now(),title,date});localStorage.setItem("zeydal_schedules",JSON.stringify(items));
+ $("scheduleTitle").value="";renderSchedules();toast("Zamanlama bu tarayıcıya kaydedildi.");
+}
+function renderSchedules(){
+ const root=$("scheduleList");if(!root)return;root.innerHTML="";
+ let items=[];try{items=JSON.parse(localStorage.getItem("zeydal_schedules")||"[]")}catch(e){}
+ if(!items.length){root.textContent="Henüz zamanlama yok.";return}
+ items.sort((a,b)=>a.date.localeCompare(b.date)).forEach(item=>{
+  const row=document.createElement("div");row.className="asset-file";
+  const label=document.createElement("span");label.textContent=item.title+" · "+new Date(item.date).toLocaleString("tr-TR");
+  const del=document.createElement("button");del.className="small-btn";del.textContent="Sil";del.onclick=()=>{const next=items.filter(x=>x.id!==item.id);localStorage.setItem("zeydal_schedules",JSON.stringify(next));renderSchedules()};
+  row.append(label,del);root.appendChild(row);
+ });
+}
+function openMapSearch(){
+ const q=$("mapQuery").value.trim();if(!q){toast("Önce bir yer veya adres yaz.");return}
+ $("mapFrame").src="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
+}
+function saveWordPressSite(){
+ const value=$("wpSiteUrl").value.trim();if(!/^https?:\\/\\//i.test(value)){toast("Geçerli bir site adresi gir.");return}
+ localStorage.setItem("zeydal_wp_site",value);$("wpConnectionStatus").textContent="Kaydedilen site: "+value+" · API bağlantısı henüz kurulmadı.";
+ toast("Site adresi kaydedildi.");
+}
+const sidebarDefaults={images:true,library:true,plugins:true,more:true,history:true};
+function loadSidebarPreferences(){
+ let prefs={...sidebarDefaults};try{prefs={...prefs,...JSON.parse(localStorage.getItem("zeydal_sidebar_prefs")||"{}")}}catch(e){}
+ document.querySelectorAll("[data-nav]").forEach(input=>input.checked=!!prefs[input.dataset.nav]);
+ applySidebarPreferences(prefs);
+ const wp=localStorage.getItem("zeydal_wp_site");if(wp&&$("wpSiteUrl")){$("wpSiteUrl").value=wp;$("wpConnectionStatus").textContent="Kaydedilen site: "+wp+" · API bağlantısı henüz kurulmadı."}
+}
+function applySidebarPreferences(prefs){
+ Object.entries(prefs).forEach(([key,visible])=>{
+  const el=key==="more"?$("moreToggle"):document.querySelector('.nav-btn[data-page="'+key+'"]');
+  if(el)el.classList.toggle("hidden-nav",!visible);
+ });
+}
+function saveSidebarPreferences(){
+ const prefs={};document.querySelectorAll("[data-nav]").forEach(input=>prefs[input.dataset.nav]=input.checked);
+ localStorage.setItem("zeydal_sidebar_prefs",JSON.stringify(prefs));applySidebarPreferences(prefs);
+}
+function resetSidebarPreferences(){
+ localStorage.removeItem("zeydal_sidebar_prefs");loadSidebarPreferences();toast("Kenar çubuğu varsayılana döndürüldü.");
 }
 
 /* CONVERSATIONS */
@@ -978,6 +1111,9 @@ async function checkSystem(){
 async function initialize(){
   loadConversations();
   loadSettings();
+  loadSidebarPreferences();
+  renderSchedules();
+  renderPlugins();
 
   if(!window.ZEYDAL_AUTH){
     toast("auth.js yüklenemedi. Dosya yolunu kontrol et.");
