@@ -20,6 +20,7 @@
 
   let voices = [];
   let selectedGender = "female";
+  let selectedLanguage = "tr-TR";
   let selectedVoiceURI = "";
   let currentUtterance = null;
   let autoSpeak = true;
@@ -45,6 +46,7 @@
       }
 
       selectedVoiceURI = saved.voiceURI || "";
+      selectedLanguage = saved.language || "tr-TR";
       autoSpeak = saved.autoSpeak !== false;
     } catch (error) {
       console.warn("ZEYDAL ses tercihleri okunamadı:", error);
@@ -56,6 +58,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         gender: selectedGender,
         voiceURI: selectedVoiceURI,
+        language: selectedLanguage,
         autoSpeak
       }));
     } catch (error) {
@@ -86,11 +89,11 @@
     return getStatus();
   }
 
-  function isTurkishVoice(voice) {
+  function isLanguageVoice(voice) {
     return Boolean(
       voice &&
       typeof voice.lang === "string" &&
-      voice.lang.toLowerCase().startsWith("tr")
+      voice.lang.toLowerCase().startsWith(selectedLanguage.split("-")[0].toLowerCase())
     );
   }
 
@@ -110,7 +113,7 @@
 
   function getAvailableVoices() {
     return voices
-      .filter(isTurkishVoice)
+      .filter(isLanguageVoice)
       .map(voice => ({
         name: voice.name,
         lang: voice.lang,
@@ -131,7 +134,7 @@
       if (exact) return exact;
     }
 
-    const turkishVoices = voices.filter(isTurkishVoice);
+    const turkishVoices = voices.filter(isLanguageVoice);
     const matchingGender = turkishVoices.find(
       voice => inferGender(voice) === selectedGender
     );
@@ -160,7 +163,7 @@
     const utterance = new SpeechSynthesisUtterance(message);
     const voice = chooseVoice();
 
-    utterance.lang = options.lang || (voice && voice.lang) || "tr-TR";
+    utterance.lang = options.lang || selectedLanguage || (voice && voice.lang) || "tr-TR";
     utterance.rate = Number.isFinite(options.rate) ? options.rate : 0.96;
     utterance.pitch = Number.isFinite(options.pitch) ? options.pitch : 1;
     utterance.volume = Number.isFinite(options.volume) ? options.volume : 1;
@@ -233,12 +236,22 @@
     };
   }
 
+  function setLanguage(language) {
+    const supported = ["tr-TR","en-US","en-GB","de-DE","fr-FR","es-ES","ar-SA"];
+    if (!supported.includes(language)) return { ok: false, reason: "unsupported-language" };
+    selectedLanguage = language;
+    selectedVoiceURI = "";
+    savePreferences();
+    refreshVoices();
+    return { ok: true, language: selectedLanguage, availableVoices: getAvailableVoices() };
+  }
+
   function setVoice(voiceURI) {
     const voice = voices.find(
       item => item.voiceURI === String(voiceURI)
     );
 
-    if (!voice || !isTurkishVoice(voice)) {
+    if (!voice || !isLanguageVoice(voice)) {
       return { ok: false, reason: "voice-not-found" };
     }
 
@@ -270,8 +283,9 @@
       genderPreference: selectedGender,
       selectedVoice: selected ? selected.name : null,
       selectedVoiceGender: selected ? inferGender(selected) : "unknown",
-      turkishVoiceCount: voices.filter(isTurkishVoice).length,
-      availableTurkishVoices: getAvailableVoices()
+      language: selectedLanguage,
+      availableVoiceCount: voices.filter(isLanguageVoice).length,
+      availableVoices: getAvailableVoices()
     };
   }
 
@@ -303,6 +317,7 @@
     speak,
     stop,
     setGender,
+    setLanguage,
     setVoice,
     setAutoSpeak,
     refreshVoices,
