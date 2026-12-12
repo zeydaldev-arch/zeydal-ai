@@ -194,6 +194,7 @@ select,.field{background:#0e1929;color:white;border:1px solid #34445c;border-rad
 <div class="panel-wrap"><h2>Ses ayarları</h2><p class="panel-description">ZEYDAL AI'nin sesli yanıt tercihlerini düzenle.</p>
 <div class="setting-card"><h3>Seslendirme</h3>
 <div class="setting-row"><span>Otomatik seslendirme</span><input type="checkbox" id="autoSpeak" onchange="saveSettings()"></div>
+<div class="setting-row"><span>Konuşma dili</span><select id="voiceLanguage" onchange="changeVoiceLanguage()"><option value="tr-TR">Türkçe</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="de-DE">Deutsch</option><option value="fr-FR">Français</option><option value="es-ES">Español</option><option value="ar-SA">العربية</option></select></div>
 <div class="setting-row"><span>Ses tercihi</span><select id="voiceGender" onchange="changeVoiceGender()"><option value="female">Kadın sesi</option><option value="male">Erkek sesi</option></select></div>
 <div class="setting-row"><span>Ses seçimi</span><select id="voiceSelect" onchange="changeVoice()"><option value="">Varsayılan ses</option></select></div>
 <button class="primary-btn" onclick="testVoice()">Sesi dene</button></div></div>
@@ -707,7 +708,8 @@ function saveSettings(){
     autoSpeak:$("autoSpeak").checked,
     gender:$("voiceGender").value,
     theme:$("themeSelect").value,
-    voice:$("voiceSelect").value
+    voice:$("voiceSelect").value,
+    language:$("voiceLanguage").value||"tr-TR"
   };
 
   localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));
@@ -723,14 +725,22 @@ function loadSettings(){
 
   $("autoSpeak").checked=!!settings.autoSpeak;
   $("voiceGender").value=settings.gender||"female";
+  $("voiceLanguage").value=settings.language||"tr-TR";
   $("themeSelect").value=settings.theme||"dark";
 
   if(window.ZEYDAL_VOICE){
     window.ZEYDAL_VOICE.setAutoSpeak(!!settings.autoSpeak);
     window.ZEYDAL_VOICE.setGender(settings.gender||"female");
+    window.ZEYDAL_VOICE.setLanguage(settings.language||"tr-TR");
     loadVoices();
   }
   applyTheme(settings.theme||"dark");
+}
+
+function changeVoiceLanguage(){
+  if(window.ZEYDAL_VOICE)window.ZEYDAL_VOICE.setLanguage($("voiceLanguage").value);
+  loadVoices();
+  saveSettings();
 }
 
 function changeVoiceGender(){
@@ -747,11 +757,13 @@ function loadVoices(){
 
   const select=$("voiceSelect");
   const previous=getSettings().voice||"";
+  const language=$("voiceLanguage")?.value||getSettings().language||"tr-TR";
+  const prefix=language.toLowerCase().split("-")[0];
   const voices=speechSynthesis.getVoices();
 
   select.innerHTML='<option value="">Varsayılan ses</option>';
 
-  voices.filter(v=>v.lang.toLowerCase().startsWith("tr")).forEach(v=>{
+  voices.filter(v=>v.lang.toLowerCase().startsWith(prefix)).forEach(v=>{
     const option=document.createElement("option");
     option.value=v.voiceURI;
     option.textContent=v.name;
@@ -770,7 +782,8 @@ function changeVoice(){
 
 function testVoice(){
   if(window.ZEYDAL_VOICE){
-    window.ZEYDAL_VOICE.speak("Merhaba. Ben ZEYDAL AI. Nasıl yardımcı olabilirim?");
+    const greetings={"tr-TR":"Merhaba. Ben ZEYDAL AI. Nasıl yardımcı olabilirim?","en-US":"Hello. I am ZEYDAL AI. How can I help you?","en-GB":"Hello. I am ZEYDAL AI. How can I help you?","de-DE":"Hallo. Ich bin ZEYDAL AI. Wie kann ich Ihnen helfen?","fr-FR":"Bonjour. Je suis ZEYDAL AI. Comment puis-je vous aider ?","es-ES":"Hola. Soy ZEYDAL AI. ¿Cómo puedo ayudarte?","ar-SA":"مرحباً، أنا ZEYDAL AI. كيف يمكنني مساعدتك؟"};
+    window.ZEYDAL_VOICE.speak(greetings[$("voiceLanguage").value]||greetings["tr-TR"]);
   }else{
     toast("Ses sistemi yüklenemedi.");
   }
@@ -813,7 +826,7 @@ function toggleMic(){
   }
 
   recognition=new SpeechRecognition();
-  recognition.lang="tr-TR";
+  recognition.lang=$("voiceLanguage")?.value||getSettings().language||"tr-TR";
   recognition.continuous=false;
   recognition.interimResults=true;
 
