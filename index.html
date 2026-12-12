@@ -121,32 +121,84 @@ select,.field{background:#0e1929;color:white;border:1px solid #34445c;border-rad
 .composer{gap:6px;padding:8px}
 .send-btn,.mic-btn,.location-btn{width:36px;height:36px;min-width:36px}
 }
+
+/* ChatGPT-inspired workspace sidebar */
+.sidebar{width:278px;min-width:278px;padding:13px 12px 12px;background:#0b1220;border-right:1px solid rgba(255,255,255,.07);gap:10px}
+.sidebar-brand-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sidebar .brand{padding:7px 5px 9px;gap:10px;min-width:0}
+.sidebar .logo{width:35px;height:35px;min-width:35px;border-radius:11px}
+.sidebar .brand-name{font-size:16px}
+.sidebar-collapse-btn{width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#aebbd0;font-size:19px}
+.sidebar-collapse-btn:hover{background:#1b2738;color:#fff}
+.new-chat-btn{width:100%;height:42px;display:flex;align-items:center;gap:11px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#172235;color:#f3f6fc;text-align:left;font-size:13px;font-weight:600}
+.new-chat-btn:hover{background:#223149;border-color:rgba(255,255,255,.2)}
+.new-chat-btn>span:first-child{font-size:20px;line-height:1}
+.sidebar-search{height:39px;display:flex;align-items:center;gap:9px;padding:0 11px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:#111c2c;color:#8fa0b8}
+.sidebar-search>span{font-size:21px}
+.sidebar-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#edf3ff;font-size:12px}
+.sidebar-search input::placeholder{color:#8290a5}
+.sidebar-history{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.sidebar-history .nav-label{padding:12px 9px 8px;color:#7f8da3;font-size:10px;letter-spacing:1px}
+.sidebar-chat-list{overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:2px}
+.sidebar-chat-item{width:100%;display:flex;align-items:center;gap:8px;padding:9px 9px;border:0;border-radius:8px;background:transparent;color:#c8d2e1;text-align:left;font-size:12px}
+.sidebar-chat-item:hover,.sidebar-chat-item.active{background:#1a2739;color:#fff}
+.sidebar-chat-item .chat-item-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-chat-empty{padding:9px;color:#718098;font-size:11px;line-height:1.5}
+.sidebar-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:8px}
+.sidebar .nav-btn{padding:9px 10px;font-size:12px;gap:10px}
+.sidebar .nav-btn:hover,.sidebar .nav-btn.active{background:#1a2739}
+.sidebar .submenu{padding-left:10px}
+.sidebar .submenu .nav-btn{padding:8px 9px}
+.sidebar .user-card{padding:11px 5px 2px}
+.sidebar .avatar{background:#203c65}
+.sidebar.collapsed{width:76px;min-width:76px;padding:13px 9px}
+.sidebar.collapsed .brand-text,.sidebar.collapsed .new-chat-btn .nav-text,.sidebar.collapsed .sidebar-search input,.sidebar.collapsed .sidebar-search>span,.sidebar.collapsed .sidebar-history,.sidebar.collapsed .nav-text,.sidebar.collapsed .user-info{display:none}
+.sidebar.collapsed .brand{justify-content:center;padding:7px 0}
+.sidebar.collapsed .sidebar-brand-row{flex-direction:column}
+.sidebar.collapsed .new-chat-btn{justify-content:center;padding:0}
+.sidebar.collapsed .sidebar-search{justify-content:center;padding:0}
+.sidebar.collapsed .nav-btn{justify-content:center;padding:10px 0}
+.sidebar.collapsed .user-card{justify-content:center;padding-top:12px}
+@media(max-width:700px){
+ .sidebar{width:278px;min-width:278px;left:-290px;padding:13px 12px 12px}
+ .sidebar.mobile-open{left:0}
+ .sidebar.collapsed{width:278px;min-width:278px}
+ .sidebar.collapsed .brand-text,.sidebar.collapsed .new-chat-btn .nav-text,.sidebar.collapsed .sidebar-search input,.sidebar.collapsed .sidebar-search>span,.sidebar.collapsed .sidebar-history,.sidebar.collapsed .nav-text,.sidebar.collapsed .user-info{display:revert}
+ .sidebar.collapsed .brand{justify-content:flex-start}
+ .sidebar.collapsed .sidebar-brand-row{flex-direction:row}
+ .sidebar.collapsed .new-chat-btn{justify-content:flex-start;padding:0 12px}
+ .sidebar.collapsed .sidebar-search{justify-content:flex-start;padding:0 11px}
+ .sidebar.collapsed .nav-btn{justify-content:flex-start;padding:9px 10px}
+ .sidebar.collapsed .user-card{justify-content:flex-start}
+}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <div class="brand" onclick="goHome()" title="Ana sayfaya dön">
-    <div class="logo">Z</div>
-    <div class="brand-text"><div class="brand-name">ZEYDAL AI</div><div class="brand-sub">INTELLIGENCE SYSTEM</div></div>
+  <div class="sidebar-brand-row">
+    <div class="brand" onclick="goHome()" title="Ana sayfaya dön">
+      <div class="logo">Z</div>
+      <div class="brand-text"><div class="brand-name">ZEYDAL AI</div><div class="brand-sub">INTELLIGENCE SYSTEM</div></div>
+    </div>
+    <button class="sidebar-collapse-btn" onclick="toggleSidebar()" title="Menüyü daralt">◧</button>
   </div>
-  <nav class="nav">
-    <button class="nav-btn" data-page="home" onclick="goHome()"><span class="nav-icon">⌂</span><span class="nav-text">Ana sayfa</span></button>
-    <button class="nav-btn" onclick="newChat()"><span class="nav-icon">＋</span><span class="nav-text">Yeni sohbet</span></button>
-    <div class="nav-label">ÇALIŞMA ALANI</div>
-    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">▤</span><span class="nav-text">Sohbet geçmişi</span></button>
-    <div class="nav-label">KİŞİSELLEŞTİRME</div>
+  <button class="new-chat-btn" onclick="newChat()"><span>＋</span><span class="nav-text">Yeni sohbet</span></button>
+  <label class="sidebar-search"><span>⌕</span><input id="sidebarSearch" type="search" placeholder="Sohbetlerde ara" oninput="renderSidebarChats()"></label>
+  <div class="sidebar-history">
+    <div class="nav-label">SON SOHBETLER</div>
+    <div id="sidebarChatList" class="sidebar-chat-list"></div>
+  </div>
+  <div class="sidebar-bottom">
+    <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">▤</span><span class="nav-text">Tüm sohbetler</span></button>
     <button class="nav-btn" id="settingsToggle" onclick="toggleSettings()"><span class="nav-icon">⚙</span><span class="nav-text">Ayarlar</span><span class="nav-text nav-arrow" id="settingsArrow">⌄</span></button>
     <div class="submenu" id="settingsMenu">
       <button class="nav-btn" data-page="voice" onclick="showPage('voice')"><span class="nav-icon">◉</span><span class="nav-text">Ses ayarları</span></button>
       <button class="nav-btn" data-page="assistant" onclick="showPage('assistant')"><span class="nav-icon">🎙</span><span class="nav-text">Sesli asistan</span></button>
       <button class="nav-btn" data-page="appearance" onclick="showPage('appearance')"><span class="nav-icon">◐</span><span class="nav-text">Görünüm</span></button>
-      <button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="nav-icon">▤</span><span class="nav-text">Sohbet geçmişi</span></button>
       <button class="nav-btn" data-page="system" onclick="showPage('system')"><span class="nav-icon">⌘</span><span class="nav-text">Sistem durumu</span></button>
       <button class="nav-btn" data-page="account" onclick="showPage('account')"><span class="nav-icon">♙</span><span class="nav-text">Hesap bilgileri</span></button>
     </div>
-  </nav>
-  <div class="sidebar-bottom">
     <button class="nav-btn" onclick="logoutUser()"><span class="nav-icon">⇥</span><span class="nav-text">Çıkış yap</span></button>
     <div class="user-card"><div class="avatar" id="userAvatar">Z</div><div class="user-info"><div class="user-name" id="userName">ZEYDAL Kullanıcısı</div><div class="user-status">● Çevrimiçi</div></div></div>
   </div>
@@ -282,6 +334,7 @@ function showPage(name){
   $("topTitle").textContent=titles[name]||"ZEYDAL AI";
   if(name==="history")renderHistory();
   if(name==="home")renderMessages();
+  renderSidebarChats();
   if(name==="system")checkSystem();
 
   closeMobileMenu();
@@ -397,10 +450,45 @@ function loadConversations(){
     }catch(e){}
   }
   saveConversations();
+  renderSidebarChats();
 }
 
 function saveConversations(){
   localStorage.setItem(STORAGE_KEY,JSON.stringify(conversations));
+  renderSidebarChats();
+}
+
+function renderSidebarChats(){
+  const list=$("sidebarChatList");
+  if(!list)return;
+  const query=($("sidebarSearch")?.value||"").trim().toLocaleLowerCase("tr-TR");
+  const filtered=conversations.filter(chat=>(chat.title||"Yeni sohbet").toLocaleLowerCase("tr-TR").includes(query));
+  list.innerHTML="";
+  if(!filtered.length){
+    const empty=document.createElement("div");
+    empty.className="sidebar-chat-empty";
+    empty.textContent=query?"Eşleşen sohbet bulunamadı.":"Henüz sohbet yok. Yeni sohbet başlatabilirsin.";
+    list.appendChild(empty);
+    return;
+  }
+  filtered.slice(0,60).forEach(chat=>{
+    const item=document.createElement("button");
+    item.type="button";
+    item.className="sidebar-chat-item"+(chat.id===currentConversationId?" active":"");
+    item.title=chat.title||"Yeni sohbet";
+    const mark=document.createElement("span");
+    mark.textContent="▤";
+    const title=document.createElement("span");
+    title.className="chat-item-title";
+    title.textContent=chat.title||"Yeni sohbet";
+    item.append(mark,title);
+    item.onclick=()=>{
+      currentConversationId=chat.id;
+      showPage("home");
+      renderSidebarChats();
+    };
+    list.appendChild(item);
+  });
 }
 
 function createConversation(){
